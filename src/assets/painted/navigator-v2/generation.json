@@ -1,0 +1,81 @@
+{
+  "generator": "built-in image_gen.imagegen",
+  "date": "2026-11-07",
+  "reference_roles": [
+    "User-provided photo used only for fictional navigator appearance; original screenshot remains outside source/build. No identity or ownership assertion.",
+    "Existing npc-v1/npc-portraits-source-v1.png used only for project painted style."
+  ],
+  "outputs": [
+    {
+      "file": "navigator.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1949772,
+      "sha256": "ba36b00096bd4853a7012d5724fc31094b789df4944dc13992c7e9dc3ce0cff4"
+    },
+    {
+      "file": "navigator-sprites.png",
+      "width": 2172,
+      "height": 724,
+      "bytes": 2271995,
+      "sha256": "2b19208897e68095115f456c4aa19581777521886a87f4adefbac00fe3a3390b"
+    }
+  ],
+  "atlas": {
+    "columns": 4,
+    "rows": 1,
+    "cell": [
+      543,
+      724
+    ],
+    "states": [
+      "neutral",
+      "speaking small",
+      "speaking open",
+      "blink"
+    ],
+    "alignment_alpha180_boxes": [
+      [
+        5,
+        15,
+        538,
+        709
+      ],
+      [
+        5,
+        15,
+        538,
+        709
+      ],
+      [
+        6,
+        16,
+        538,
+        709
+      ],
+      [
+        6,
+        15,
+        539,
+        709
+      ]
+    ],
+    "note": "Generated poses vary by up to one source pixel; CSS preserves 3:4 cell proportions."
+  },
+  "consumers": [
+    "BeginnerQuestCard: static quest HUD + animated frameless coach",
+    "HarborArrival: animated guide"
+  ],
+  "excluded": "Existing recruitable Marco and other crew keep their original portraits.",
+  "prompts": {
+    "portrait": "Create a game-ready NPC illustration for the existing Pioneer painted nautical trading game. Photo reference for adult woman face/black shoulder-length hair/soft smile only; existing painted NPC atlas for warm gouache/oil brushwork only. Ivory linen collared blouse, muted petrol-blue/navy short coat, aged brass fastenings, compass pendant, brown leather strap. Isolated chest-to-waist portrait, transparent background, no screenshot UI, room, frame, text or backdrop. Preserve recognizable facial proportions; hand-painted game art, no anime/vector/3D.",
+    "sprites": "Preserve same identity, face, hairstyle, costume, brushwork and silhouette. Four equal cells in single horizontal row, identical scale/head location. Neutral; slightly parted speaking; more open speaking; fully closed blink. Only eyelids/mouth change. Transparent background, no borders, text or labels.",
+    "cleanup": "Clean transparent alpha edges of exact four-frame sheet; remove bright stray pixels and fringe outside silhouette. Preserve four equally spaced columns, positions, scale, costume, face and mouth/eyelid states. Total aspect 3:1, cells3:4. Transparent PNG."
+  },
+  "source_outputs": {
+    "portrait": "exec-ee8694b6-2a6b-47cf-83ea-c4eb6813b824.png",
+    "sheet_initial": "exec-fb8f95b3-598c-42e8-bfd8-3f02cfae3f42.png",
+    "sheet_final": "exec-07f4e66f-0909-497a-9c49-c1502d1d69dc.png"
+  },
+  "prompt_record": "Descriptions are normalized summaries of generation instructions; generator outputs retained in Codex generated_images."
+}

@@ -1,0 +1,551 @@
+{
+  "schema_version": "1.0.0",
+  "game_id": "game-02",
+  "number": 2,
+  "name": "Pioneer",
+  "source_root": "C:/work/project-resume/games-latest/2_Pioneer",
+  "gdd_files": [
+    "C:/work/project-resume/games-latest/2_Pioneer/docs/Pioneer_기획서.md",
+    "C:/work/project-resume/games-latest/2_Pioneer/docs/Pioneer_기획서.html",
+    "C:/work/project-resume/games-latest/2_Pioneer/docs/Pioneer_GDD.html",
+    "C:/work/project-resume/games-latest/2_Pioneer/docs/Pioneer_GDD.md"
+  ],
+  "status": {
+    "spec": "applied_to_gdd",
+    "runtime_added_this_task": true,
+    "pivot_execution": "generated_runtime_qa",
+    "source_integration": "implemented_verified",
+    "final_executable_updated": true
+  },
+  "core_loop": "정보 확인 → 수동 매입 → 항해 → 매도·예측 검증으로 무역 자본을 늘리는 연속 캠페인.",
+  "run_unit": "OceanTycoon 진입 후 관찰 구간. fresh/resume 분리; 캠페인 승패 또는 완주 시간을 뜻하지 않음.",
+  "existing_measurement": [
+    "pioneer_save; prediction IDs/applied/hit; decisionJournal links predictions; bounded priceHistory and UI logs; beginner quest state. Existing snapshots do not preserve complete trading denominators or lot cost basis."
+  ],
+  "events": [
+    {
+      "name": "run_started",
+      "status": "implemented",
+      "trigger": "실제 상태 반영 뒤 관찰된 사건. 수집기 공통 이벤트는 공통 계약 참조.",
+      "hook": {
+        "file": "src/telemetry/observe.js",
+        "symbol": "createPioneerTelemetry.observe"
+      },
+      "fields": {
+        "mode_id": "string",
+        "difficulty_id": "string",
+        "stage_id": "string",
+        "previous_run_id": "string",
+        "entry_kind": "string"
+      },
+      "dedupe": "event_id 중복 제거; 소스 관찰/정산 경계에서 중복 방지. 저장 복원은 새로운 완료로 추정하지 않음."
+    },
+    {
+      "name": "trade_committed",
+      "status": "implemented",
+      "trigger": "실제 상태 반영 뒤 관찰된 사건. 수집기 공통 이벤트는 공통 계약 참조.",
+      "hook": {
+        "file": "src/telemetry/observe.js",
+        "symbol": "createPioneerTelemetry.observe"
+      },
+      "fields": {
+        "direction": "string",
+        "resource_id": "string",
+        "port_id": "string",
+        "ship_type": "string",
+        "quantity": "number",
+        "gold_delta": "number"
+      },
+      "dedupe": "event_id 중복 제거; 소스 관찰/정산 경계에서 중복 방지. 저장 복원은 새로운 완료로 추정하지 않음."
+    },
+    {
+      "name": "voyage_arrived",
+      "status": "implemented",
+      "trigger": "실제 상태 반영 뒤 관찰된 사건. 수집기 공통 이벤트는 공통 계약 참조.",
+      "hook": {
+        "file": "src/telemetry/observe.js",
+        "symbol": "createPioneerTelemetry.observe"
+      },
+      "fields": {
+        "port_id": "string",
+        "ship_type": "string"
+      },
+      "dedupe": "event_id 중복 제거; 소스 관찰/정산 경계에서 중복 방지. 저장 복원은 새로운 완료로 추정하지 않음."
+    },
+    {
+      "name": "prediction_resolved",
+      "status": "implemented",
+      "trigger": "실제 상태 반영 뒤 관찰된 사건. 수집기 공통 이벤트는 공통 계약 참조.",
+      "hook": {
+        "file": "src/telemetry/observe.js",
+        "symbol": "createPioneerTelemetry.observe"
+      },
+      "fields": {
+        "tier": "string",
+        "hit": "boolean",
+        "resource_id": "string"
+      },
+      "dedupe": "event_id 중복 제거; 소스 관찰/정산 경계에서 중복 방지. 저장 복원은 새로운 완료로 추정하지 않음."
+    },
+    {
+      "name": "session_started",
+      "status": "implemented",
+      "trigger": "실제 상태 반영 뒤 관찰된 사건. 수집기 공통 이벤트는 공통 계약 참조.",
+      "hook": {
+        "file": "src/telemetry/metrics.js",
+        "symbol": "createGameMetrics"
+      },
+      "fields": {},
+      "dedupe": "event_id 중복 제거; 소스 관찰/정산 경계에서 중복 방지. 저장 복원은 새로운 완료로 추정하지 않음."
+    },
+    {
+      "name": "collector_health",
+      "status": "implemented",
+      "trigger": "실제 상태 반영 뒤 관찰된 사건. 수집기 공통 이벤트는 공통 계약 참조.",
+      "hook": {
+        "file": "src/telemetry/metrics.js",
+        "symbol": "createGameMetrics"
+      },
+      "fields": {
+        "dropped_events": "number",
+        "invalid_events": "number",
+        "persistence_errors": "number",
+        "retained_events": "number"
+      },
+      "dedupe": "event_id 중복 제거; 소스 관찰/정산 경계에서 중복 방지. 저장 복원은 새로운 완료로 추정하지 않음."
+    },
+    {
+      "name": "run_ended",
+      "status": "proposed",
+      "trigger": "실제 상태 반영 뒤 관찰된 사건. 수집기 공통 이벤트는 공통 계약 참조.",
+      "hook": {
+        "file": "src/telemetry/observe.js",
+        "symbol": "createPioneerTelemetry.observe"
+      },
+      "fields": {
+        "outcome": "string",
+        "elapsed_ms": "number"
+      },
+      "dedupe": "event_id 중복 제거; 소스 관찰/정산 경계에서 중복 방지. 저장 복원은 새로운 완료로 추정하지 않음."
+    }
+  ],
+  "runtime_event_schemas": {
+    "run_started": {
+      "entry_kind": "string"
+    },
+    "trade_committed": {
+      "direction": "string",
+      "resource_id": "string",
+      "port_id": "string",
+      "ship_type": "string",
+      "quantity": "number",
+      "gold_delta": "number"
+    },
+    "voyage_arrived": {
+      "port_id": "string",
+      "ship_type": "string"
+    },
+    "prediction_resolved": {
+      "tier": "string",
+      "hit": "boolean",
+      "resource_id": "string"
+    }
+  },
+  "source_hooks": [
+    {
+      "stage": "start/resume",
+      "file": "src/App.jsx",
+      "symbol": "PioneerApp.startNew/continue; OceanTycoon initialization; handleLoad"
+    },
+    {
+      "stage": "decision",
+      "file": "src/App.jsx",
+      "symbol": "chooseDestinationPort/buyInfo/makePrediction; applied prediction update"
+    },
+    {
+      "stage": "resource",
+      "file": "src/App.jsx",
+      "symbol": "doBuy/doSell validated setGs commits; fee/bonus separate"
+    },
+    {
+      "stage": "result",
+      "file": "src/App.jsx",
+      "symbol": "voyage update arrivedPorts and prediction resolution; no finite campaign terminal verified"
+    },
+    {
+      "stage": "retry/save",
+      "file": "src/lobbySave.js",
+      "symbol": "readLobbySave; App startNew is campaign reset not trade retry"
+    },
+    {
+      "stage": "rule",
+      "file": "src/trade.js",
+      "symbol": "getBuyTotal/getSellTotal/getTradePreview"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "trade_quantity",
+      "question": "확정된 수동 거래당 수량",
+      "source_events": [
+        "trade_committed"
+      ],
+      "analysis_unit": "committed event; 선택은 한 제시 옵션/확정 건, 런은 run_id",
+      "filter": "actor_type=human; environment와 build_id를 명시적으로 선택. bot/automation/unknown은 별도 QA 피벗. 인간 대 AI에서 사람의 선택 이벤트만 인간 지표에 포함.",
+      "numerator": "trade_committed [추가 조건 없음; DISTINCT event_id]의 유효 숫자 params.quantity 합계",
+      "denominator": "trade_committed [추가 조건 없음; DISTINCT event_id] 중 params.quantity가 유효 숫자인 표본 수",
+      "unit": "items/transaction",
+      "window": "보고서 기간 [from_utc,to_utc), 시작 이벤트 기준 시도 코호트. 비율은 원분자/원분모 합산 후 계산. 기간 말 미종결은 unresolved로 별도 표시.",
+      "empty": "분모 0은 null(자료 없음), 표본 수 0을 함께 표시. 누락 필드는 unknown으로 분리하고 0으로 채우지 않는다.",
+      "limitations": [
+        "자동 무역 제외. 클릭/거절은 분모에 없음."
+      ],
+      "calculation": {
+        "kind": "mean",
+        "event": "trade_committed",
+        "field": "params.quantity"
+      }
+    },
+    {
+      "id": "sale_receipts",
+      "question": "수동 매도당 수수료 차감 후 수입",
+      "source_events": [
+        "trade_committed"
+      ],
+      "analysis_unit": "committed event; 선택은 한 제시 옵션/확정 건, 런은 run_id",
+      "filter": "actor_type=human; environment와 build_id를 명시적으로 선택. bot/automation/unknown은 별도 QA 피벗. 인간 대 AI에서 사람의 선택 이벤트만 인간 지표에 포함.",
+      "numerator": "trade_committed [params.direction=\"sell\"; DISTINCT event_id]의 유효 숫자 params.gold_delta 합계",
+      "denominator": "trade_committed [params.direction=\"sell\"; DISTINCT event_id] 중 params.gold_delta가 유효 숫자인 표본 수",
+      "unit": "gold/sale",
+      "window": "보고서 기간 [from_utc,to_utc), 시작 이벤트 기준 시도 코호트. 비율은 원분자/원분모 합산 후 계산. 기간 말 미종결은 unresolved로 별도 표시.",
+      "empty": "분모 0은 null(자료 없음), 표본 수 0을 함께 표시. 누락 필드는 unknown으로 분리하고 0으로 채우지 않는다.",
+      "limitations": [
+        "매입 원가 없는 순매출이며 이익이 아니다. 퀘스트/배달/일일 보너스 제외."
+      ],
+      "calculation": {
+        "kind": "mean",
+        "event": "trade_committed",
+        "field": "params.gold_delta",
+        "where": {
+          "params.direction": "sell"
+        }
+      }
+    },
+    {
+      "id": "prediction_hit",
+      "question": "관찰 중 해결된 예측의 적중 비율",
+      "source_events": [
+        "prediction_resolved"
+      ],
+      "analysis_unit": "committed event; 선택은 한 제시 옵션/확정 건, 런은 run_id",
+      "filter": "actor_type=human; environment와 build_id를 명시적으로 선택. bot/automation/unknown은 별도 QA 피벗. 인간 대 AI에서 사람의 선택 이벤트만 인간 지표에 포함.",
+      "numerator": "prediction_resolved [params.hit=true; DISTINCT event_id] 건수",
+      "denominator": "prediction_resolved [추가 조건 없음; DISTINCT event_id] 건수",
+      "unit": "ratio",
+      "window": "보고서 기간 [from_utc,to_utc), 시작 이벤트 기준 시도 코호트. 비율은 원분자/원분모 합산 후 계산. 기간 말 미종결은 unresolved로 별도 표시.",
+      "empty": "분모 0은 null(자료 없음), 표본 수 0을 함께 표시. 누락 필드는 unknown으로 분리하고 0으로 채우지 않는다.",
+      "limitations": [
+        "처음부터 applied인 복원 상태 제외. 구매한 예측 수 대비가 아니라 관찰된 해결 표본 대비 비율."
+      ],
+      "calculation": {
+        "kind": "ratio",
+        "numerator": {
+          "event": "prediction_resolved",
+          "where": {
+            "params.hit": true
+          }
+        },
+        "denominator": {
+          "event": "prediction_resolved"
+        }
+      }
+    },
+    {
+      "id": "voyage_arrivals",
+      "question": "관찰된 항구 도착 건수",
+      "source_events": [
+        "voyage_arrived"
+      ],
+      "analysis_unit": "committed event; 선택은 한 제시 옵션/확정 건, 런은 run_id",
+      "filter": "actor_type=human; environment와 build_id를 명시적으로 선택. bot/automation/unknown은 별도 QA 피벗. 인간 대 AI에서 사람의 선택 이벤트만 인간 지표에 포함.",
+      "numerator": "voyage_arrived [추가 조건 없음; DISTINCT event_id] 건수",
+      "denominator": "1 (총 건수)",
+      "unit": "arrivals",
+      "window": "보고서 기간 [from_utc,to_utc), 시작 이벤트 기준 시도 코호트. 비율은 원분자/원분모 합산 후 계산. 기간 말 미종결은 unresolved로 별도 표시.",
+      "empty": "분모 0은 null(자료 없음), 표본 수 0을 함께 표시. 누락 필드는 unknown으로 분리하고 0으로 채우지 않는다.",
+      "limitations": [
+        "실제 이동중→정박 전이만 집계. 출항 대비 도착률이나 항해 시간은 계산하지 않음."
+      ],
+      "calculation": {
+        "kind": "count",
+        "event": "voyage_arrived"
+      }
+    }
+  ],
+  "pivots": [
+    {
+      "id": "pivot_trade_quantity",
+      "question": "확정된 수동 거래당 수량",
+      "source_metrics": [
+        "trade_quantity"
+      ],
+      "rows": [
+        "build_id",
+        "params.resource_id"
+      ],
+      "columns": [
+        "params.direction"
+      ],
+      "values": [
+        "trade_quantity"
+      ],
+      "filters": [
+        "environment",
+        "actor_type",
+        "from_utc",
+        "to_utc"
+      ]
+    },
+    {
+      "id": "pivot_sale_receipts",
+      "question": "수동 매도당 수수료 차감 후 수입",
+      "source_metrics": [
+        "sale_receipts"
+      ],
+      "rows": [
+        "build_id",
+        "params.port_id"
+      ],
+      "columns": [
+        "params.resource_id"
+      ],
+      "values": [
+        "sale_receipts"
+      ],
+      "filters": [
+        "environment",
+        "actor_type",
+        "from_utc",
+        "to_utc"
+      ]
+    },
+    {
+      "id": "pivot_prediction_hit",
+      "question": "관찰 중 해결된 예측의 적중 비율",
+      "source_metrics": [
+        "prediction_hit"
+      ],
+      "rows": [
+        "build_id",
+        "params.tier"
+      ],
+      "columns": [
+        "params.resource_id"
+      ],
+      "values": [
+        "prediction_hit"
+      ],
+      "filters": [
+        "environment",
+        "actor_type",
+        "from_utc",
+        "to_utc"
+      ]
+    },
+    {
+      "id": "pivot_voyage_arrivals",
+      "question": "관찰된 항구 도착 건수",
+      "source_metrics": [
+        "voyage_arrivals"
+      ],
+      "rows": [
+        "build_id",
+        "params.port_id"
+      ],
+      "columns": [
+        "params.ship_type"
+      ],
+      "values": [
+        "voyage_arrivals"
+      ],
+      "filters": [
+        "environment",
+        "actor_type",
+        "from_utc",
+        "to_utc"
+      ]
+    }
+  ],
+  "implementation_plan": [
+    "공통 allowlist 수집기를 로컬 복사하여 상태 커밋에 연결: 이번 변경 적용.",
+    "실제 소스 메서드/플레이 경로를 QA/automation으로 실행하고 JSONL 내보내기 및 스키마 검증.",
+    "aggregate.py로 선언된 4개 지표와 행/열 피벗 CSV를 계산하고 0분모·중복·미종결·QA 분리 확인.",
+    "현재 빌드 경로로 검증하며 최종 EXE 반영 여부는 verification/status에 별도 기록."
+  ],
+  "validation_cases": [
+    "승인된 수동 매입/매도는 React 상태 반영 뒤 기록; 잔액/화물 거절과 반복 effect는 추가 사건 없음",
+    "매도 순수입은 수수료 차감 후 금액이며 퀘스트 보너스 제외",
+    "이동중→정박 및 미해결→해결 전이만 기록; 복원된 완료 스냅샷은 새 사건으로 추정하지 않음",
+    "fresh/resume 관찰 구간 구분, 지속 캠페인에 가상 종결 없음",
+    "자유 입력/개체 이름 제외, QA/automation 분리, 공통 수집기 실패/용량 경계는 공통 회귀 테스트 참조"
+  ],
+  "limitations": [
+    "자유 입력 tradeThesis, decisionJournal, 선박/승무원 이름, 원시 UI 로그는 수집하지 않는다. 자원은 고정 영어 catalog ID로 매핑한다.",
+    "거래 훅은 doBuy/doSell 수동 거래만 포함한다. 자동 무역은 분모에서 제외하며 항구 도착/예측은 관찰된 모든 선박을 포함한다.",
+    "캠페인은 지속형이므로 가상의 run_ended를 만들지 않는다. 재진입은 새로운 관찰 구간이며 이전 저장 캠페인과 연결하지 않는다.",
+    "최근 로컬 보존 한도 밖 기록은 복원 불가. 영구 사용자 식별자가 없어 DAU/D1/D7 계산 불가. QA/automation은 사람 집계에서 제외한다.",
+    "종결 없는 관찰 구간은 unresolved이며 실패로 채우지 않는다. elapsed_ms에는 pause가 포함되어 활동 시간으로 부르지 않는다."
+  ],
+  "proposed_followups": [
+    {
+      "id": "first_trade_loop",
+      "question": "Can a new campaign complete buy-sail-sell?",
+      "status": "proposed_not_implemented",
+      "sourceEvents": [
+        "run_started",
+        "trade_committed",
+        "voyage_arrived",
+        "run_ended"
+      ],
+      "numerator": "distinct fresh run_id with buy -> destination arrival -> sell within 20 active minutes",
+      "denominator": "distinct fresh run_id with 20 active minutes observed OR explicit terminal before that cutoff",
+      "unit": "percent",
+      "grain": "distinct entity ID named in denominator; no raw joined-event row counts",
+      "eligibleFilter": "actor_type=human; selected environment/build/rules version; deduplicate (game_id,event_id); exclude QA/bot/automation/unknown",
+      "window": "20 active minutes after fresh run start; shorter unfinished observations excluded and counted unresolved",
+      "emptySample": "denominator=0 -> null with numerator,denominator,sample_count; never 0%",
+      "segments": [
+        "ship_type",
+        "origin_port",
+        "destination_port"
+      ],
+      "abandonFailureHandling": "observed win/loss/quit/disconnect separate; missing terminal=unresolved, not loss; conflicting terminals quarantined",
+      "interpretationLimit": "association only; eligible opportunity and difficulty differ across groups"
+    },
+    {
+      "id": "prediction_accuracy",
+      "question": "Do resolved information predictions match?",
+      "status": "proposed_not_implemented",
+      "sourceEvents": [
+        "prediction_created",
+        "prediction_resolved"
+      ],
+      "numerator": "distinct prediction_id with hit=true",
+      "denominator": "distinct prediction_id with applied=true and known hit result",
+      "unit": "percent",
+      "grain": "distinct entity ID named in denominator; no raw joined-event row counts",
+      "eligibleFilter": "actor_type=human; selected environment/build/rules version; deduplicate (game_id,event_id); exclude QA/bot/automation/unknown",
+      "window": "Start cohort [start_utc,end_utc); completed units only unless specifically stated; active time excludes pause/background; cross-session time needs persisted accumulation",
+      "emptySample": "denominator=0 -> null with numerator,denominator,sample_count; never 0%",
+      "segments": [
+        "info_tier",
+        "resource_id",
+        "target_port",
+        "horizon_turns"
+      ],
+      "abandonFailureHandling": "observed win/loss/quit/disconnect separate; missing terminal=unresolved, not loss; conflicting terminals quarantined",
+      "interpretationLimit": "association only; eligible opportunity and difficulty differ across groups"
+    },
+    {
+      "id": "sale_net_receipts",
+      "question": "What is received after sale fees?",
+      "status": "implemented",
+      "implementation": {
+        "file": "src/telemetry/followupMetrics.js",
+        "symbol": "summarizeSaleNetReceipts",
+        "verification": "tests/followupMetrics.test.js"
+      },
+      "sourceEvents": [
+        "trade_committed"
+      ],
+      "numerator": "sum(sale_receipts_after_fee), excluding quest/milestone bonuses",
+      "denominator": "distinct successful sell event_id (current trade event contract has no transaction_id)",
+      "unit": "gold/transaction",
+      "grain": "distinct entity ID named in denominator; no raw joined-event row counts",
+      "eligibleFilter": "actor_type=human; selected environment/build/rules version; deduplicate (game_id,event_id); exclude QA/bot/automation/unknown",
+      "window": "Start cohort [start_utc,end_utc); completed units only unless specifically stated; active time excludes pause/background; cross-session time needs persisted accumulation",
+      "emptySample": "denominator=0 -> null with numerator,denominator,sample_count; never 0%",
+      "segments": [
+        "resource_id",
+        "port_id",
+        "ship_type"
+      ],
+      "abandonFailureHandling": "observed win/loss/quit/disconnect separate; missing terminal=unresolved, not loss; conflicting terminals quarantined",
+      "interpretationLimit": "association only; eligible opportunity and difficulty differ across groups"
+    },
+    {
+      "id": "trade_rejection",
+      "question": "What blocks trade requests?",
+      "status": "implemented",
+      "implementation": {
+        "files": [
+          "src/App.jsx",
+          "src/telemetry/observe.js",
+          "src/telemetry/metrics.js"
+        ],
+        "verification": "tests/metrics.test.js"
+      },
+      "sourceEvents": [
+        "trade_requested",
+        "trade_committed",
+        "trade_rejected"
+      ],
+      "numerator": "distinct request_id rejected",
+      "denominator": "distinct request_id with committed/rejected outcome",
+      "unit": "percent",
+      "grain": "distinct entity ID named in denominator; no raw joined-event row counts",
+      "eligibleFilter": "actor_type=human; selected environment/build/rules version; deduplicate (game_id,event_id); exclude QA/bot/automation/unknown",
+      "window": "Start cohort [start_utc,end_utc); completed units only unless specifically stated; active time excludes pause/background; cross-session time needs persisted accumulation",
+      "emptySample": "denominator=0 -> null with numerator,denominator,sample_count; never 0%",
+      "segments": [
+        "trade_mode",
+        "rejection_code",
+        "port_id",
+        "ship_type"
+      ],
+      "abandonFailureHandling": "observed win/loss/quit/disconnect separate; missing terminal=unresolved, not loss; conflicting terminals quarantined",
+      "interpretationLimit": "association only; eligible opportunity and difficulty differ across groups"
+    }
+  ],
+  "common_contract": "C:/work/project-resume/tools/game-metrics/README.md",
+  "runtime_vendor": {
+    "source": "C:/work/project-resume/tools/game-metrics/runtime/game-metrics.js",
+    "destination": "C:/work/project-resume/games-latest/2_Pioneer/src/telemetry/game-metrics.js",
+    "version": "1.0.1",
+    "sha256": "d71e8aa214e078055b6e5054f19ac99efef26199d2a6dcdd7c121dbe2cf455bc"
+  },
+  "verification": {
+    "qa_log": "C:/Users/bada/Documents/Codex/2026-10-20/new-chat/metrics-2-runtime-qa.jsonl",
+    "pivots": "C:/Users/bada/Documents/Codex/2026-10-20/new-chat/metrics-2-pivots",
+    "tests": "84/84 tests pass, including actual App doBuy/doSell handler bodies with isolated state and commit-effect observer: accepted buy2/sell10, rejected cost/cargo, net sale900 excludes quest bonus77, duplicate effects, moving-to-docked arrival, prediction hit/miss/replay/restored snapshot suppression. 8 QA events, invalid0.",
+    "build": "Collector1.0.1 SHA d71e8aa214e078055b6e5054f19ac99efef26199d2a6dcdd7c121dbe2cf455bc. Existing npm run dist passed. Final EXE SHA c919ab2af66b5a6c96add6104b8e9a16dfd21de1e6fefeca3574501d16bef389. Full delivered payload/current source comparison passed. Actual final renderer storage/export/current build ID/errors0 verified in metrics-2-web-proof.json. Prior hook QA build IDs retained unchanged: 2-20b32134df84b7b7.",
+    "final_executable": "D:/CodexOutputs/Pioneer/Pioneer.exe",
+    "limits": "Controlled actual handler/observer execution, not natural ocean simulation or native visual QA. Two continuous campaign observation runs intentionally unresolved; no fabricated campaign end. Manual trades only; static resource/port/type fields, no raw journal/thesis or renamed entity text. Prediction sample includes only unresolved-to-resolved transitions observed in this session. Initial payload check correctly stopped while release lock existed; rerun after package completion passed.",
+    "collector_refresh": {
+      "version": "1.0.1",
+      "sha256": "d71e8aa214e078055b6e5054f19ac99efef26199d2a6dcdd7c121dbe2cf455bc",
+      "hook_qa_build_ids": [
+        "2-20b32134df84b7b7"
+      ],
+      "final_build_id": "2-9b7d4b73d12e78c3",
+      "final_payload_qa_log": "C:/Users/bada/Documents/Codex/2026-10-20/new-chat/metrics-2-browser-qa.jsonl",
+      "shared_regression": "Root reports6 unit tests and4 actual-browser health checks pass; game hooks unchanged; original game suites not repeated for collector-only change."
+    }
+  },
+  "source_identity": {
+    "head": "ae2b2e159d8775765ea90cb0f667fb50a15e777b",
+    "branch": "codex/bgm-audio-20261018",
+    "origin": "https://github.com/KeeCOr/2_Pioneer.git",
+    "dirtyCount": 73
+  },
+  "build_identity": {
+    "build_id": "2-9b7d4b73d12e78c3",
+    "method": "SHA256 of scoped runtime integration files with build-id placeholder; full delivered payload separately verified",
+    "files": [
+      "src/App.jsx",
+      "src/telemetry/game-metrics.js",
+      "src/telemetry/metrics.js",
+      "src/telemetry/observe.js"
+    ]
+  }
+}

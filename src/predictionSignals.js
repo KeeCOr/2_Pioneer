@@ -35,3 +35,19 @@ export function orderPredictionsForDecision(predictions = []) {
     return (b.id ?? 0) - (a.id ?? 0);
   });
 }
+
+export function createPredictionIdGenerator() {
+  let nextId = 1;
+  return {
+    next() { return nextId++; },
+    restore({ predictions = [], decisionJournal = [] } = {}) {
+      const usedIds = [
+        ...predictions.map(prediction => prediction.id),
+        ...decisionJournal.flatMap(entry => entry.linkedPredictionIds || []),
+      ];
+      for (const id of usedIds) {
+        if (Number.isSafeInteger(id) && id >= nextId) nextId = id + 1;
+      }
+    },
+  };
+}

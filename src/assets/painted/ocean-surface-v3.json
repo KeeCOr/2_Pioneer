@@ -1,0 +1,16 @@
+{
+  "generatedAt": "2026-11-06",
+  "generator": "built-in image_gen.imagegen",
+  "source": "ocean-surface-v3.png",
+  "runtime": "ocean-surface-v3.webp",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "sourceSha256": "8674d0e4bf0a4c066915e36371cdb86bfc86880067a46e76d1a2a61d05a85b68",
+  "sha256": "e8646c3ee9106294fa371f7b8332c0b3cfbfb05227d884fd9ee6e381628badb1",
+  "prompt": "Create one original high resolution landscape seamless-looking ocean surface texture for a painterly historical sailing strategy game. This is a runtime background asset, not a UI mockup. Strict vertically overhead bird's eye view of ONLY OPEN OCEAN WATER filling every edge, no horizon, no land, no boats, no objects, no text, no borders. Rich readable deep cobalt and ocean blue, luminous azure and soft turquoise subsurface patches, natural irregular long rolling swells with a consistent diagonal wind direction. Clear dimensional water: dark blue troughs, brighter translucent blue wave faces, thin broken ivory sun glints and occasional small foamy crests. The waves must read as convincing sunlit sea water even when viewed small; neither a dark flat teal fabric nor a grid of repeated scratches. Hand-painted maritime game environment art, broad fluid oil/gouache brush shapes with restrained fine texture, calm inviting open sea, medium low contrast suitable behind small illustrated ship markers and route lines. Organic varied scale and spacing, not geometric sinusoids, not vector art, not photorealistic ocean photograph, not stormy. No giant central white glare, no huge gradient, no vignetting. Balanced daylight. 3:2 wide composition at highest available native image resolution. Make the main wave forms legible at 1000px width and leave plenty of quiet blue water between highlights.",
+  "derivative": "Format-only ffmpeg WebP quality90, no resize or content editing",
+  "runtimeConsumer": "src/App.jsx MapSeaCanvas",
+  "direction": "User correction: sea should read as sea; rolling blue wave faces and pale foam, no repeated dark textile pattern."
+}

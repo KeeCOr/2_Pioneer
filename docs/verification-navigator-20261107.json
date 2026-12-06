@@ -1,0 +1,117 @@
+{
+  "version": "1.9.9",
+  "date": "2026-11-07",
+  "source": "C:/work/project-resume/games-latest/2_Pioneer",
+  "tests": {
+    "pass": 76,
+    "fail": 0
+  },
+  "web": {
+    "viewports": [
+      [
+        1440,
+        1000
+      ],
+      [
+        800,
+        650
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "allInside": true,
+    "horizontalOverflow": false,
+    "outerBackground": "rgba(0, 0, 0, 0)",
+    "outerBorder": "0px",
+    "portraitPassThrough": true,
+    "allControlsInBubble": true,
+    "portraitSizes": [
+      [
+        160,
+        213.328125
+      ],
+      [
+        110,
+        146.65625
+      ],
+      [
+        74,
+        98.65625
+      ]
+    ],
+    "questAfterRead": "0/7",
+    "questAfterFleetClick": "1/7",
+    "marketDialogue": {
+      "topLayer": true,
+      "insideModal": true,
+      "newAsset": true
+    },
+    "sprite": {
+      "sheet": [
+        2172,
+        724
+      ],
+      "cells": [
+        543,
+        724
+      ],
+      "speakingPositions": [
+        "0%",
+        "33.3333%",
+        "66.6667%"
+      ],
+      "blinkPosition": "100%",
+      "alphaCorner": 0,
+      "boundsVariationPx": 1,
+      "reducedMotion": "none"
+    },
+    "arrivalComponentFixture": {
+      "newAsset": true,
+      "paused": "paused",
+      "ratio": "3 / 4"
+    },
+    "pageErrors": []
+  },
+  "limitations": [
+    "Arrival component rendered in isolated dev fixture; natural full voyage arrival not replayed for this art-only change.",
+    "Visual resemblance and overall art taste await user feedback.",
+    "Existing world-map zoom softness remains unresolved."
+  ],
+  "finalExecutable": {
+    "state": "directly_verified",
+    "version": "1.9.9",
+    "exeSHA256": "21f2b0117de69ba97b2ddf93aef74a754164f68e73912dc4305ae5a44c23a128",
+    "asarSHA256": "5f0631a70c9d29a5fd6c29f25285f101267e5af87dde6381de1b03e519204695",
+    "stageMatches": true,
+    "distFiles": 24,
+    "mismatches": [],
+    "mainMatch": true,
+    "portrait": {
+      "width": 2172,
+      "height": 724,
+      "size": "400% 100%",
+      "ratio": "3 / 4",
+      "label": "항해사 일러스트",
+      "transparent": "rgba(0, 0, 0, 0)"
+    },
+    "readCount": "0/7",
+    "selectedCount": "1/7",
+    "modal": {
+      "top": true,
+      "inModal": true,
+      "beat": "2/3"
+    },
+    "errors": []
+  },
+  "selfEvaluation": {
+    "skill": "agent-self-evaluation",
+    "accuracy": 4,
+    "completeness": 4,
+    "clarity": 4,
+    "actionability": 5,
+    "conciseness": 4,
+    "evidence": "Final EXE payload and actual UI verified; resemblance awaits user feedback; arrival verified as component fixture rather than full voyage."
+  }
+}

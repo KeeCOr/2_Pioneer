@@ -1,5 +1,31 @@
 # Pioneer
 
+<!-- PORTFOLIO-GDD-20261104:START -->
+## 2026-11-04 구현 대조 및 GDD 현행화
+
+- **현재 제품 정의**: 시세정보를비교해매입·항해·매각·정보구매·선단성장을판단하는해상무역게임.
+- **핵심 경험 / 흐름**: 시세/항로비교 → 매입·선적 → 출항·입항 → 매각/판단기록 → 정보·선박·선단확장.
+- **이번 확인 소스**: C:\work\project-resume\games-latest\2_Pioneer
+- **소스 버전**: 1.8.7
+- **확인 시 Git 기준**: codex/bgm-audio-20261018 / ae2b2e159d8775765ea90cb0f667fb50a15e777b
+- **현재 작업 상태**: 커밋되지 않은 변경 있음. 완료·원격 반영과 구분한다.
+- **이번 검증 범위**: 2026-11-04 문서·선택 소스·Git 메타데이터 읽기 확인. 제품 테스트·빌드 재실행 없음. 과거 PASS 날짜를 오늘로 갱신하지 않음.
+- **구현 / 문서 근거 [existing_document_report]**: v1.8.6은큰지도/기본접힘선단/항해수첩/한줄마르코안내로상시정보점유를줄이고리사이즈/ESC를연결했다.
+- **근거 파일**: C:/work/project-resume/games-latest/2_Pioneer/docs/Pioneer_업데이트_내역서.md
+- **구현 / 문서 근거 [existing_document_report]**: 신규v1.8.7선박선택·조선소는큰기존선박원화/실제상태/기본속도·적재·승무원비교를제공하며목록선택은미리보기,확정/구입시실제적용한다.
+- **근거 파일**: C:/work/project-resume/games-latest/2_Pioneer/docs/Pioneer_업데이트_내역서.md
+- **구현 / 문서 근거 [existing_document_report]**: 실제이동중→정박전환의항구입항안내와거래소표시를추가했다.복구kogiShip의모델/UI/음악·강제시간제거래를가져오지않았다는기록.
+- **근거 파일**: C:/work/project-resume/games-latest/2_Pioneer/docs/Pioneer_기획서.md
+- **이전 검증 기록 (이번 재실행 아님)**: 2026-11-04 v1.8.7문서:61테스트·웹빌드·패키징·diff통과,독립프로필카라벨10000→2000금/선박1→2/세금단계1→2,실항해런던입항·거래소유지/pageerror0.
+- **이전 검증 기록 (이번 재실행 아님)**: 1.8.7최종portable실행및ASAR/dist17파일/진입점바이트일치보고. 이번감사에서는실제EXE SHA498b44004b3a1a9c81818b4714d6e5fd8a2dfc7ebcfea3a6a9e98990cb9389a1를메타와독립대조했다.
+- **미완료 / 제한**: 기존요청시점WIP였으나감사시점1.8.7검증완료절이추가됐음. 이후진행중변경과구분해야함.
+- **미완료 / 제한**: 장시간무작위시장/날씨/선단운영과실제참여자경험은미검증.
+- **다음 행동**: 현재1.8.7구현·최종EXE확인기록을GDD에반영하고추가WIP는해당담당자의검증완료전분리한다.
+
+<!-- PORTFOLIO-GDD-20261104:END -->
+
+
+
 ## 2026-09-23 투자 판단 사후 검토 연결
 
 - 투자 이유를 저장할 때 그 순간 대기 중인 예측 ID를 함께 기록한다.
@@ -131,3 +157,78 @@
 - 음향 상태: 현재 런타임은 배경음악만 재생한다. UI 선택·거래 확정·선박 출항·항해 이벤트 알림용 원본 합성 WAV 4종은 후보 자산으로 보관돼 있으며, 사운드 매니저와 상호작용 검증 전에는 런타임 연결로 간주하지 않는다.
 - 검증: `npm test` 41개 테스트 통과, `npm run build` 통과(2026-10-06).
 - 알려진 경고: Browserslist 데이터가 오래되었다는 비차단 경고가 남아 있다. Electron 래퍼·포터블 패키징은 이번 문서 최신화 범위에서 실행하지 않았다.
+
+## 22. 2026-11-06 리소스 인벤토리 변경 (v1.8.10 예정)
+
+- RESOURCE_INVENTORY.json에 지역 항구 원화 harbor-regions-v3(원본 PNG·런타임 WebP·메타데이터 JSON, 2×3 행 우선 6지역)를 추가했다. 03 시세창·04 거래소 헤더에서 사용하며 게임 계산 변경은 없다. 최종 QA·패키징 전이며 최종 EXE 아님.
+
+## 2026-11-18 거래 수량과 시장 정보 신선도
+
+주문 수량에 따라 매입 뒤 상승하거나 매각 뒤 하락하는 기준 시세를 확정 전에 보여준다. 예측 정보에는 남은 유효 턴과 입수 후 걸린 턴을 함께 표시한다.
+
+
+## 2026-11-18 사운드 리소스 연결
+
+실제 구매·판매가 성공했을 때 기존 pioneer-trade-confirm-v1.wav를 재생한다. 실패 거래에는 재생하지 않는다. 기존 음소거·볼륨을 따르며 같은 큐 160ms 간격, 최대 3음으로 제한한다. 음원 추가 0개, 기존 미연결 리소스 1개 연결. 저장 및 경제 규칙 변경 없음.
+
+검증: 자동 테스트 및 소스 빌드/정적 배포 경로 확인. 무음 테스트만 수행했으며 실제 청취·음색 품질은 미검증. 사용자가 Codex에 직접 적용을 요청하여 Codex가 구현.
+
+
+2026-11-18 포커스 수명주기 보완: 창 blur/pagehide에서 신규 효과음을 즉시 정리하고, 포커스가 없는 동안 발생한 큐는 재생하거나 복귀 후 되풀이하지 않는다. 기존 음소거·볼륨 UI 이벤트 직후 활성 효과음도 정리한다. TL 음악도 포커스 해제에서 정지하며 사용자가 켠 경우에만 복귀 시 재개한다. TL 제어 마운트는 중복 버튼·리스너를 만들지 않는다. 회귀 테스트 통과.
+
+<!-- GAME_METRICS_V1_START -->
+## 로그·지표·피벗 측정 설계 — 2026-11-21
+
+실제 로컬 수집 훅과 집계 코드 적용. 게임 저장과 분리하며 외부 전송하지 않는다. 검증·EXE 포함 상태는 [GAME_METRICS_PLAN.json](GAME_METRICS_PLAN.json)의 status/verification을 따른다.
+
+시도 단위: OceanTycoon 진입 후 관찰 구간. fresh/resume 분리; 캠페인 승패 또는 완주 시간을 뜻하지 않음.. 공통 계약: C:/work/project-resume/tools/game-metrics/README.md.
+
+기본 표본은 environment=playtest AND actor_type=human. 자동 검증은 environment=qa AND actor_type=automation으로 분리한다. 시각 창 [시작 UTC, 끝 UTC), run_started 코호트 기준. 각 행의 추가 조건·중복 제거 기준을 함께 적용한다.
+
+| 지표 | 분자 | 분모 | 피벗 행 / 열 |
+|---|---|---|---|
+| 확정된 수동 거래당 수량 | trade_committed [추가 조건 없음; DISTINCT event_id]의 유효 숫자 params.quantity 합계 | trade_committed [추가 조건 없음; DISTINCT event_id] 중 params.quantity가 유효 숫자인 표본 수 | build_id, params.resource_id / params.direction |
+| 수동 매도당 수수료 차감 후 수입 | trade_committed [params.direction="sell"; DISTINCT event_id]의 유효 숫자 params.gold_delta 합계 | trade_committed [params.direction="sell"; DISTINCT event_id] 중 params.gold_delta가 유효 숫자인 표본 수 | build_id, params.port_id / params.resource_id |
+| 관찰 중 해결된 예측의 적중 비율 | prediction_resolved [params.hit=true; DISTINCT event_id] 건수 | prediction_resolved [추가 조건 없음; DISTINCT event_id] 건수 | build_id, params.tier / params.resource_id |
+| 관찰된 항구 도착 건수 | voyage_arrived [추가 조건 없음; DISTINCT event_id] 건수 | 1 (총 건수) | build_id, params.port_id / params.ship_type |
+
+- 확정된 수동 거래당 수량: 단위 items/transaction. 자동 무역 제외. 클릭/거절은 분모에 없음.
+- 수동 매도당 수수료 차감 후 수입: 단위 gold/sale. 매입 원가 없는 순매출이며 이익이 아니다. 퀘스트/배달/일일 보너스 제외.
+- 관찰 중 해결된 예측의 적중 비율: 단위 ratio. 처음부터 applied인 복원 상태 제외. 구매한 예측 수 대비가 아니라 관찰된 해결 표본 대비 비율.
+- 관찰된 항구 도착 건수: 단위 arrivals. 실제 이동중→정박 전이만 집계. 출항 대비 도착률이나 항해 시간은 계산하지 않음.
+- 자유 입력 tradeThesis, decisionJournal, 선박/승무원 이름, 원시 UI 로그는 수집하지 않는다. 자원은 고정 영어 catalog ID로 매핑한다.
+- 거래 훅은 doBuy/doSell 수동 거래만 포함한다. 자동 무역은 분모에서 제외하며 항구 도착/예측은 관찰된 모든 선박을 포함한다.
+- 캠페인은 지속형이므로 가상의 run_ended를 만들지 않는다. 재진입은 새로운 관찰 구간이며 이전 저장 캠페인과 연결하지 않는다.
+- 최근 로컬 보존 한도 밖 기록은 복원 불가. 영구 사용자 식별자가 없어 DAU/D1/D7 계산 불가. QA/automation은 사람 집계에서 제외한다.
+- 종결 없는 관찰 구간은 unresolved이며 실패로 채우지 않는다. elapsed_ms에는 pause가 포함되어 활동 시간으로 부르지 않는다.
+
+2026-11-29: 제안으로 남아 있던 `sale_net_receipts`는 `src/telemetry/followupMetrics.js`의 `summarizeSaleNetReceipts`로 구현했다. 사람 플레이의 확정 매도 `event_id`만 중복 제거해 `gold_delta`를 합산하고, 매도 표본이 없으면 0으로 꾸며내지 않고 null을 반환한다. 거래 요청 거절·예측 생성 식별자·캠페인 종결은 현 이벤트 계약에 없어 계속 미구현으로 명시한다.
+
+제시 대비 선택률은 실제 offered 이벤트가 분모다. 성공 소비는 커밋 이후만 기록한다. 미종결은 unresolved로 남기며 분모0/빈 평균은 null이다. 실제 사람 KPI나 임계값은 만들지 않는다. 브라우저는 Ctrl+Alt+M으로 보존 중인 최근 세션 JSONL을 내보낸다. 저장 한도 밖 세션은 포함되지 않는다.
+
+집계: `python -X utf8 C:/work/project-resume/tools/game-metrics/aggregate.py --profile docs/GAME_METRICS_PLAN.json --input export.jsonl --output pivots --environment playtest --actor-type human`.
+<!-- GAME_METRICS_V1_END -->
+
+<!-- AUDIO_PENDING_20261128 -->
+## 2026-11-28 대기 중 오디오 재생 정리
+
+기존 원곡·개별효과음·VFX·게임 수식·저장 구조를 유지했다. 재생 대기 중 stop/동시음 교체 후 완료되면 소유권 및 무음/숨김/초점 상태를 확인해 pause한다. 동기 play 실패·비동기 reject 시 해당 음성을 해제한다. 동시음 상한3과 기존160ms cue 간격·음량은 유지한다.
+
+검증: 새 효과음4회귀 RED→GREEN. 88 Node tests/build/dist. 최종 EXE v1.10.1, SHA256 e48127c217594b417fee7770e6b73e1d02c660b6819bc7ac6f3300f90fcad565. 현재 dist/entry와 staged ASAR 26파일 일치. 실제 최종 EXE 변경 모듈 fetch SHA 일치·시작화면 오류0·음악 꺼짐·--mute-audio 검증·소유 프로세스 종료. 전체 캠페인/청감 검증은 아니다.
+
+
+## 2026-12-05 v1.10.2 유료 예측 관측과 거래 판단 일지
+
+거래 판단 기록 카드에, 유료로 산 정보의 예상(방향·항구·상품)과 대형 시장 사건에서 예측이 적용되기 전후의 실제 시세를 함께 보여 준다. 같은 항구·상품에서 예측이 겹치면 매도 연결을 보류한다. 적용 관측을 기록한 뒤 같은 항구·상품을 실제로 매도했고 연결 대상이 하나뿐일 때만 '관측 후 매도 · 실제 수령'을 한 번 표시한다. 예측 적중과 매도 수령액을 구분하며, 무료·비용 미상·과거 기록은 '기록 없음'으로 표시한다.
+
+매도 행의 실제 수령액은 수수료를 반영한 대금입니다. 시장 간격은 3,600초이며 기존 7단계 입문과 분리 자금 연습을 유지합니다.
+
+격리 소스 105개, 이식형 실행 파일 내장 렌더러 25개, 실제 최종 실행·3종 화면 폭과 저장 복귀를 확인했습니다. 내장 렌더러의 별도 격리 브라우저에서 시장 2턴이 자연 경과한 뒤 적용 관측과 일치 매도의 실수령 149금을 확인했습니다.
+
+
+## 2026-12-05 v1.10.3 실제 출항·입항 효과음 연결
+
+- 기존 그려진 선박·돛 프레임, 다층 물결·항적·입항3레이어, 실제 화물과 시세 관측/승인 매도 구분을 유지했다. 실제 선박이 출항 상태로 바뀔 때 기존0.38초 출항음을, 의도한 목적 항구에 실제로 정박할 때 기존0.12초 짧은 항구음을 한 번 연결한다. 배 선택·저장 복원·정지 프레임·미관측 신규 선박·항구 근처 취소·해상 정지는 입항 성공으로 알리지 않는다. 신규 음원·타이머·의존성 없이 기존 매매음과 오보에/아코디언 뱃노래 BGM,3음성/160ms중복제한·초점/숨김/무음 정리를 재사용했다.
+- 기존105+신규6=111 Node 검사를 통과했다. 주저자 Claude Sonnet5.5의4개 좁은 편집을 역으로 제거하면 소유3파일의 원래 전체 텍스트가 복원되어 항해·시장·화물·금·세금·예측·저장·난수 코드를 그대로 보존함을 확인했다.198빌드입력·105ASAR·27renderer·동일76의존성·기존22미디어와CSS, 공식Electron33.4.11 전체실행구성을 대조했다. 출항/입항음 각각1회 및 매매2회를 후보와 표준에서 실제 재생 시작과 준비 상태로 관측했다. 실제 항해는 후보 316.7초, 표준 286.8초였으며 시계를 가속하지 않았다. 입항 화물, 첫 판매/입항후판매의 표시 순수령금과 실제 잔고/누적수령 증가,3해상도 제어기 배치, 같은 저장 콜드 복귀시 소리 재생0을 확인했다.
+- 표준 실행본 D:\CodexOutputs\Pioneer\Pioneer.exe; EXE SHA256 c138cd2f2352ff0afa1b7a71191c3e52862e09042534b96ace2d7102e410f600; ASAR SHA256 ea615eae9df10323dc8ad906a16c02381fd78e50a090ca20e63fb517cbce5237. 근거 D:/CodexBuilds/tasks/presentation-implementation-20261205/02.
+- 사람 청감·미적 선호·학습/재미·장기 대규모 선단은 별도다. 기존 지도 확대 원화 흐림 미해결은 유지하며, 물리 PC 입력·전경창·들리는 소리·스크린샷 파일·외부 게시/푸시/설치를 수행하지 않았다.

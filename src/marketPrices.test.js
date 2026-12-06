@@ -6,12 +6,20 @@ import {
   applyMajorMarketEvent,
   applyPlayerTradeImpact,
   applySmallMarketDrift,
+  getInformationAge,
 } from './marketPrices.js';
 
 const basePrices = {
   lisbon: { wool: 100, spice: 200 },
   london: { wool: 120, spice: 180 },
 };
+
+test('report freshness follows market turns and leaves old records with unknown dates alone', () => {
+  assert.equal(getInformationAge({ turnsUntil: 3, turnsRemaining: 3 }), 0);
+  assert.equal(getInformationAge({ turnsUntil: 3, turnsRemaining: 1 }), 2);
+  assert.equal(getInformationAge({ turnsRemaining: 1 }), null);
+  assert.equal(getInformationAge({ turnsUntil: 3, turnsRemaining: 0, applied: true }), null);
+});
 
 test('market cadence uses 3 minute small drift and 1 hour major events', () => {
   assert.equal(SMALL_PRICE_INTERVAL_SECONDS, 180);

@@ -1,6 +1,147 @@
 {
   "project": "2_Pioneer",
-  "updated": "2026-10-18",
+  "updated": "2026-11-09",
+  "visual": [
+    {
+      "role": "painted ports and HUD",
+      "asset": "src/assets/painted/nautical-icons-v1.webp",
+      "source": "src/assets/painted/nautical-icons-v1.png",
+      "runtime": "src/App.jsx PaintedIcon; src/HarborArrival.jsx via PortIcon",
+      "grid": "4x4",
+      "generation": "built-in image_gen; 2026-10-27"
+    },
+    {
+      "role": "painted trade goods and supplies",
+      "asset": "src/assets/painted/trade-goods-v1.webp",
+      "source": "src/assets/painted/trade-goods-v1.png",
+      "runtime": "src/App.jsx ResourceIcon and UiIcon",
+      "grid": "4x4",
+      "generation": "built-in image_gen; 2026-10-27"
+    },
+    {
+      "role": "painted fleet and sea events",
+      "asset": "src/assets/painted/fleet-events-v1.webp",
+      "source": "src/assets/painted/fleet-events-v1.png",
+      "runtime": "src/App.jsx ShipIcon and map events; src/ShipGallery.jsx via ShipIcon",
+      "grid": "4x4",
+      "generation": "built-in image_gen; 2026-10-27"
+    },
+    {
+      "role": "painted wood, brass and sailcloth panel",
+      "asset": "src/assets/painted/chart-table-panel-v1.webp",
+      "source": "src/assets/painted/chart-table-panel-v1.png",
+      "runtime": "src/index.css",
+      "generation": "built-in image_gen; 2026-10-27"
+    },
+    {
+      "role": "painted starter boat, caravel, galleon and Lisbon harbor",
+      "asset": "src/assets/painted/fleet-harbor-v2.webp",
+      "source": "src/assets/painted/fleet-harbor-v2.png",
+      "runtime": "src/App.jsx ShipIcon, PortIcon and market header; src/ShipGallery.jsx via ShipIcon; src/HarborArrival.jsx via PortIcon",
+      "grid": "2x2; rowboat,caravel,galleon,lisbon",
+      "generation": "built-in image_gen; 2026-11-03",
+      "manifest": "src/assets/painted/art-direction-v2.json",
+      "sha256": "2edbb66a1b97ae7421dae72e8c76dbb99f6c333bc1d62846188d9b9fcb2365c2",
+      "sourceSha256": "5eb2857b9b940640d490f2b0803524380d51be4282382d0d0d2f1c07570ec468"
+    },
+    {
+      "role": "painted open sea backing",
+      "asset": "src/assets/painted/ocean-material-v2.webp",
+      "source": "src/assets/painted/ocean-material-v2.png",
+      "runtime": "src/index.css ship gallery background; replaced for map by ocean-surface-v3",
+      "generation": "built-in image_gen; 2026-11-03",
+      "manifest": "src/assets/painted/art-direction-v2.json",
+      "sha256": "918c6e6c6705df19adf5dcaac5ed64451980dbc99539b35d4587a53227ea9cea",
+      "sourceSha256": "7a9b6cc794fe7b457d3833396cb3817b21846eead7c3b4c4ed43df3f951c8f18"
+    },
+    {
+      "role": "Navigator Marco NPC portrait for in-game quest dialogue",
+      "asset": "src/assets/painted/npc-v1/navigator-marco-v1.webp",
+      "source": "src/assets/painted/npc-v1/npc-portraits-source-v1.png",
+      "runtime": "src/BeginnerQuestCard.jsx; src/HarborArrival.jsx",
+      "generation": "built-in image_gen;2026-11-03",
+      "manifest": "src/assets/painted/npc-v1/generation.json",
+      "sha256": "9b9174ad9cf90700880529310ffdcb6ed935f9af10da88682397377983aaa82a",
+      "sourceSha256": "d26637321858efffc292766ce98c9c848c0ef81b2e234b1c19a6aefff5caa736",
+      "master": "src/assets/painted/npc-v1/navigator-marco-v1.png",
+      "masterSha256": "1036d18d9a8ac86dcc04ec32347a1afb573f9302433c5314370c37f47cf48185"
+    },
+    {
+      "role": "painted regional harbor vistas (europe, mediterranean, arabian, south_asia, east_asia, americas)",
+      "asset": "src/assets/painted/harbor-regions-v3.webp",
+      "source": "src/assets/painted/harbor-regions-v3.png",
+      "runtime": "src/HarborScene.jsx; src/App.jsx port price panel and market header",
+      "grid": "2x3 row-major; europe,mediterranean,arabian,south_asia,east_asia,americas",
+      "generation": "built-in image_gen; 2026-11-05",
+      "manifest": "src/assets/painted/harbor-regions-v3.json",
+      "origin": "original local asset; fleet-harbor-v2.png used as style reference only; no original commercial assets copied",
+      "note": "mood art, not literal named-port reconstruction; historical accuracy not certified"
+    },
+    {
+      "role": "Windows portable icon",
+      "asset": "icon.ico",
+      "source": "existing local project icon",
+      "runtime": "package.json build.win.icon",
+      "sha256": "1779466eaeb9c30ab9123985dab6f9fa4b012e83e57e691261de920919aee042"
+    },
+    {
+      "role": "Original high-resolution Marco illustration for large speech-bubble dialogue",
+      "asset": "src/assets/painted/npc-v1/npc-portraits-source-v1.png",
+      "source": "src/assets/painted/npc-v1/npc-portraits-source-v1.png",
+      "runtime": "src/BeginnerQuestCard.jsx marco-large-illustration; CSS first cell of existing 3x1 source atlas",
+      "dimensions": [
+        2172,
+        724
+      ],
+      "cell": [
+        0,
+        0,
+        724,
+        724
+      ],
+      "generation": "Existing built-in image_gen source; 2026-11-03. Reused without new generation or upscaling on 2026-11-06.",
+      "sha256": "d26637321858efffc292766ce98c9c848c0ef81b2e234b1c19a6aefff5caa736"
+    },
+    {
+      "role": "World landmass artwork and sea-only animation mask",
+      "asset": "src/assets/map/world-landmasses.png",
+      "source": "existing project world landmass PNG",
+      "runtime": "src/App.jsx MapSeaCanvas; src/VoyageAtmosphere.jsx alpha mask for sea highlights",
+      "dimensions": [
+        1672,
+        941
+      ],
+      "note": "Existing image reused. Extreme zoom detail remains limited by this raster."
+    },
+    {
+      "role": "Readable blue open ocean with rolling swells and foam",
+      "asset": "src/assets/painted/ocean-surface-v3.webp",
+      "source": "src/assets/painted/ocean-surface-v3.png",
+      "runtime": "src/App.jsx MapSeaCanvas",
+      "generation": "built-in image_gen.imagegen;2026-11-06",
+      "manifest": "src/assets/painted/ocean-surface-v3.json",
+      "sourceSha256": "8674d0e4bf0a4c066915e36371cdb86bfc86880067a46e76d1a2a61d05a85b68",
+      "sha256": "e8646c3ee9106294fa371f7b8332c0b3cfbfb05227d884fd9ee6e381628badb1",
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "role": "photo-reference navigator v2",
+      "asset": "src/assets/painted/navigator-v2/navigator-sprites.png",
+      "source": "src/assets/painted/navigator-v2/navigator.png",
+      "runtime": "GuideSprite; BeginnerQuestCard; HarborArrival",
+      "grid": "4x1; 543x724 cells",
+      "generation": "src/assets/painted/navigator-v2/generation.json"
+    },
+    {
+      "role": "WoWS-inspired arrival depth, reuse of approved painted artwork",
+      "asset": "src/assets/painted/harbor-regions-v3.webp",
+      "runtime": "HarborArrival via HarborScene; foreground ShipSprite from animation-v1/ships.png",
+      "generation": "No new generation; existing painted assets reused. Sea effects are canvas; ship/crew animation uses sprite frames."
+    }
+  ],
   "audio": [
     {
       "role": "background music",
@@ -9,5 +150,302 @@
       "source": "existing local asset",
       "behavior": "one decoded loop after trusted gesture; retry; visibility suspend/resume"
     }
-  ]
+  ],
+  "packaging": {
+    "version": "1.8.10",
+    "entry": "electron/main.cjs",
+    "command": "npm run dist",
+    "artifact": "D:/CodexOutputs/Pioneer/Pioneer.exe",
+    "metadata": "D:/CodexOutputs/Pioneer/current-release.json",
+    "buildRuntime": "D:/CodexBuilds/current/Pioneer/win-unpacked",
+    "sha256": "bd41e8b949429fb8e053a95d650f41ae19222d59d005ee3f4e8cafaae1200fb6"
+  },
+  "bgmIdentity20261104": {
+    "manifest": "docs/audio/BGM_IDENTITY_20261104.json",
+    "date": "2026-11-04",
+    "assets": [
+      {
+        "path": "src/assets/audio/bgm_main_loop.ogg",
+        "bytes": 986727,
+        "sha256": "264f1be8e3a63fb5684c1035a75a7ded77f28adc15d88c995bc0b378e7a5ad25",
+        "title": "먼 항구의 바람"
+      },
+      {
+        "path": "public/audio/bgm_main_loop.ogg",
+        "bytes": 986727,
+        "sha256": "264f1be8e3a63fb5684c1035a75a7ded77f28adc15d88c995bc0b378e7a5ad25",
+        "title": "먼 항구의 바람"
+      }
+    ],
+    "actualPlayback": "existing player; exact file path retained",
+    "executableUpdated": false
+  },
+  "sprite_animation_v1": {
+    "generator": "built-in image_gen.imagegen",
+    "date": "2026-11-06",
+    "mode": "reference image edit, transparent bitmap atlas",
+    "reference_files": [
+      "src/assets/painted/fleet-events-v1.webp",
+      "src/assets/painted/npc-v1/npc-portraits-source-v1.png"
+    ],
+    "ships": {
+      "path": "src\\assets\\painted\\animation-v1\\ships.png",
+      "grid": [
+        4,
+        11
+      ],
+      "cell_px": 189,
+      "rows": [
+        "rowboat",
+        "sloop",
+        "caravel",
+        "brigantine",
+        "galley",
+        "dhow",
+        "merchant",
+        "fluyt",
+        "junk",
+        "galleon",
+        "frigate"
+      ],
+      "frames": "same ship, sail cloth/flag/foam changes; 1.1s four frame loop only while sailing",
+      "bytes": 2522739,
+      "sha256": "2584bfadc272fe0f19f4c9c5bebcbceaba580c980d48f0f14dace7a8fe876a1d"
+    },
+    "crew": {
+      "path": "src\\assets\\painted\\animation-v1\\crew.png",
+      "grid": [
+        4,
+        3
+      ],
+      "cell_px": 362,
+      "rows": [
+        "Marco",
+        "generic young sailor",
+        "hooded elder (reserved, not assigned to named crew)"
+      ],
+      "frames": [
+        "neutral",
+        "speaking slight open",
+        "speaking open",
+        "blink"
+      ],
+      "consumers": [
+        "NPC coach",
+        "arrival Marco",
+        "crew cards and overview"
+      ],
+      "bytes": 2510810,
+      "sha256": "8076242a7fd4480c489eee5204523bc11b513f61bde4a6e6d47082540df5060d"
+    },
+    "constraints": "Original painted style; actual sprite image switching; no procedural image warping, no borrowed game assets. Crew cards use a shared role portrait, not unique art per named crew. No voice or lip sync claimed.",
+    "prompt_set": {
+      "ships": "Create a production game animation sprite atlas based on this reference first ELEVEN ship types only. Exact regular grid FOUR equal columns ELEVEN equal rows, transparent background, no text/borders. Each row same ship in four sequential subtle sailing frames: sail cloth billows, flag flutters, bow foam changes; hull/camera/scale/center/masts registered. Row order small single sail boat, sloop, caravel red crosses, brigantine, striped galley oars, dhow, merchant, fluyt, red junk, ornate galleon, blue frigate. Painterly ivory canvas/dark timber/brass three-quarter facing left. Safe padding, no treasure/storm/whale.",
+      "crew": "Make animation atlas for THREE reference characters. FOUR equal columns THREE equal rows, transparent background no text/borders. Row1 older bearded Marco brown tricorn blue coat, row2 young green cloak sailor, row3 elderly dark hood navigator. Locked square chest-up alignment. Columns neutral eyes open mouth closed, mouth slightly open speaking, different open vowel, eyelids closed mouth closed blink. Preserve identity/clothes/brushwork. Safe margin, no background circles."
+    }
+  },
+  "world_terrain_v1": {
+    "date": "2026-11-06",
+    "generator": "built-in image_gen.imagegen",
+    "reference": "src/assets/map/world-landmasses.png",
+    "output": "src/assets/painted/world-terrain-v1.png",
+    "width": 1672,
+    "height": 941,
+    "sha256": "73bbdc250c14619669a60d2353f8b9a270988fa9e23f0fdb1c8bcbdd25ad882d",
+    "prompt": "Edit this game world map into a beautiful hand-painted terrain atlas. KEEP EXACT SAME PROJECTION, CONTINENT SILHOUETTES, COASTLINES, ISLAND POSITIONS, CROP AND ALIGNMENT AS INPUT. Landscape 16:9 world map, Americas left, Europe/Africa middle, Asia right, Australia lower right, same boundaries. Transparent ocean, land-only cutout. Replace every brown circular repeating pattern with attractive gouache/oil miniature landscape terrain. Muted sage/olive green temperate plains and dense forest clusters, warm golden Sahara/Arabian/Gobi/Australian deserts with subtle dune ridges, lush emerald Amazon/Congo/SE Asia, snowy pale northern lands and Greenland, painterly Rockies/Andes/Alps/Himalaya relief with warm gray shadows and cream snowcaps. Fine tiny rivers only within land. Natural coherent biome transitions, broad readable geographic forms from afar, detailed painterly brushwork close up. Thin warm sand-colored coast rim, no thick metallic outlines. Light from upper left. Preserve the old painted nautical trade game aesthetic, rich but restrained earthy colors against blue seas. No text, no labels, no cities, no ports, no ships, no grid, no frame, no repeating ornaments, no hex tiles. Do not move, invent, expand or delete coastlines. Output highest available resolution ideally 3072x1728 or higher, exactly landscape ratio matching reference. Transparent outside continents.",
+    "consumers": [
+      "src/App.jsx MapSeaCanvas",
+      "src/landTerrain.js getLandTerrainSurface"
+    ],
+    "geometry": "Original land mask alpha preserved exactly; generated RGB only, source-atop. Sea/wake/navigation keep original mask.",
+    "references": [
+      {
+        "appid": 597180,
+        "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/597180/ss_ce4d028d09bb38a9cd25601ce80ebb0d19a7f227.1920x1080.jpg?t=1793270361"
+      },
+      {
+        "appid": 289070,
+        "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/289070/ss_7f598198526afc260d939a98af4d76d95f5349e4.1920x1080.jpg?t=1792718069"
+      }
+    ],
+    "adopt": "Old World: natural terrain color transitions, forests and sand shoreline; Civilization VI: clear mountain silhouettes and biome contrast.",
+    "avoid": "No hex grid, city/strategy mechanics, UI density or copied commercial pixels.",
+    "differentiate": "Top-down full-world merchant sailing map with existing painterly ships and port controls; terrain only, no new inland actions.",
+    "verification": {
+      "maskPixels": 1573352,
+      "maxAlphaDelta": 0,
+      "seaLeakPixels": 0,
+      "cacheReused": true
+    },
+    "limits": "New artwork same1672x941. Not high-resolution tiles or geographic survey data. Extreme zoom remains raster-limited."
+  },
+  "terrain_detail_v1": {
+    "date": "2026-11-07",
+    "generator": "built-in image_gen.imagegen",
+    "reference": "src/assets/painted/world-terrain-v1.png",
+    "materials": {
+      "path": "src/assets/painted/terrain-detail-materials-v1.png",
+      "width": 1774,
+      "height": 887,
+      "grid": [
+        4,
+        2
+      ],
+      "prompt": "Create a production tile atlas for a hand-painted nautical world-map game, matching the reference's landscape colors and gouache/oil brushwork. EXACT grid FOUR equal columns TWO equal rows. All eight tiles square, edge-to-edge material textures with no gaps, no labels, no borders, no transparency. Each tile independently seamless/repeating without visible seams. Tile order row1: temperate sage olive grassland with fine blades/earth; dark green forest ground with tiny moss and leaf litter (no large trees); warm golden ochre desert sand with subtle tiny dune ripples; pale ivory snowy tundra with small blue-gray icy rock flecks. Row2: gray-brown rocky mountain ground with tiny geological strata; rich emerald tropical forest ground; dry tan-green savanna grassland; warm beige sandy coast ground. Overhead view, fine tactile high-resolution painted ground details, organic non-repeating brushwork, subdued contrast, no big mountains, no icons, no buildings, no hexes, no UI. These are ground materials for close zoom, not another whole-world map. Output 2048x1024 or larger, minimum512x512 usable pixels per square material tile.",
+      "bytes": 3553917,
+      "sha256": "4f8e4c077d23851a4f0ad7d1c849df3120f002d21babb625cbc05d684596e27f"
+    },
+    "features": {
+      "path": "src/assets/painted/terrain-detail-features-v2.png",
+      "width": 1774,
+      "height": 887,
+      "grid": [
+        4,
+        2
+      ],
+      "prompt": "Create a high-resolution hand-painted landscape feature sprite atlas for this nautical world-map game's close zoom. Exactly FOUR equal columns and TWO equal rows, each cell square, genuine transparent background around each isolated feature. No cell borders, no text. Match reference earthy gouache/oil miniature terrain, overhead three-quarter relief, lighting upper left. Row1 cells: 1 small irregular snow-capped Alpine mountain ridge with3peaks; 2 warm gray-brown rocky mountain ridge3peaks; 3 compact lush mixed green temperate forest grove of8trees; 4 dark evergreen pine grove of8trees. Row2: 5 rich emerald tropical palm/rainforest grove; 6 small irregular golden sand dune group; 7 snowy ice crag group; 8 sparse dry savanna shrubs and grass tussocks. Each feature centered with generous transparent padding, no ground square, no sea, no symbols, no UI. Organic painted silhouettes, fine crisp branches/rock strata/snow caps, moderate contrast, readable at small scale but richly detailed at close zoom. Not flat vector icons. Output2048x1024 or larger, each cell at least512 square. Feature sprites only, do not redraw full world map.",
+      "cleanupPrompt": "Clean production alpha extraction edit ONLY. Preserve the exact 4-column 2-row atlas, all eight mountain/forest/dune sprites, their positions, size, painting details, transparent padding and cell registration. REMOVE ALL gray/white cloudy background, mist, light ground haze, atmospheric glow and soft white halos between or around the features. Outside actual trees/rocks/ground immediately belonging to each small object must be 100% transparent alpha0. Tight clean cutouts with antialias just at actual painted silhouette. Each isolated feature should sit cleanly on a dark green game map with no white or pale rectangle/halo. Do not repaint the feature interiors. No checkerboard. Do not change canvas dimensions.",
+      "bytes": 1967607,
+      "sha256": "0b5f41194a77a6e631865ffa7ec376049af8cab88a7f94bd6fa6404d264bd9d3"
+    },
+    "runtime": {
+      "consumer": "src/terrainDetail.js via App MapSeaCanvas",
+      "lod": "Overview art to2.2x; blend to detailed renderer by4x; full detail to original maximum24x. No zoom cap reduction.",
+      "coast": "Original mask threshold24 traced to closed rings including lakes; RDP1.2 source pixel tolerance plus cubic curve smoothing. Display approximation, not byte-identical mask at close zoom. Navigation coordinates/masks unchanged.",
+      "materials": "Eight1024px runtime patterns assembled from toroidal feathered rotated patches of actual generated material. Biome masks softly blend broad geographic regions. Rock/coast material cells reserved.",
+      "features": "World anchored generated groves/dunes/mountains with seeded position/size, clipped to coast. Only visible sprites submitted. Biomes/chains decorative, not surveyed high-resolution geographic data.",
+      "maxPatternRepeatCssPx": 360
+    },
+    "qa": {
+      "tests": 72,
+      "additionalGeometryTests": 5,
+      "highDpiMaxZoom": {
+        "zoom": "29개 항구 | 24.0x)",
+        "canvas": {
+          "width": 2216,
+          "height": 1514,
+          "cssWidth": 1108,
+          "cssHeight": 757,
+          "mode": "1",
+          "features": "32"
+        },
+        "errors": []
+      },
+      "deepSeaSamples": 63,
+      "deepSeaLeakSamples": 0,
+      "initialPreparationMs": 167.20000004768372,
+      "cachedCpuSubmissionMedianMs": 0.5,
+      "cachedCpuSubmissionMaxMs": 41.299999952316284,
+      "timingScope": "Headless Chromium command submission, not guaranteed GPU frame rate",
+      "nativeFinal": {
+        "nativeForest": {
+          "zoom": "29개 항구 | 24.0x)",
+          "mode": "1",
+          "features": "29"
+        },
+        "returnedOverview": "0",
+        "moving": 1,
+        "quest": "2/7",
+        "errors": []
+      }
+    },
+    "limitations": "Shared miniature terrain sprites and stylized biome regions; not a unique geographically detailed regional survey/map image. Long-duration, all GPUs and every world region not separately tested."
+  },
+  "lobby_v1": {
+    "date": "2026-11-07",
+    "consumer": "src/PioneerLobby.jsx;src/pioneer-lobby.css",
+    "reuse": [
+      "src/assets/painted/ocean-surface-v3.webp",
+      "src/assets/painted/fleet-harbor-v2.webp",
+      "src/assets/pioneer-wordmark.png",
+      "src/assets/pioneer-subtitle.png"
+    ],
+    "newBitmapAssets": false,
+    "rights": "Existing generated project assets reused; external commercial screenshots are reference only, not copied into project.",
+    "referenceScreens": [
+      {
+        "game": "Anno 1800",
+        "page": "https://amcontemplation.wordpress.com/2019/02/18/anno-1800-build-it/",
+        "image": "https://amcontemplation.wordpress.com/wp-content/uploads/2019/02/anno-1800-closed-beta2019-2-1-17-13-37.jpg"
+      },
+      {
+        "game": "Port Royale 4",
+        "page": "https://www.centrumher.eu/port-royale-4-recenze/",
+        "image": "https://www.centrumher.eu/uploads/2022/october/original/Port-Royale-4-Screenshot-01.webp"
+      }
+    ],
+    "verified_release": {
+      "version": "1.9.7",
+      "exe_sha256": "b40bb06211837a2084213dbe68a9c1b99b0c2f8d81c26b398822c08aa6a25088",
+      "payload_asar_sha256": "a14a0cf15684702db21135a2b47c14c400d29b2cafe3ab4a92ba2756fa66d107",
+      "report": {
+        "initialLobby": {
+          "game": 0,
+          "continueDisabled": true
+        },
+        "frozenLobby": {
+          "game": 0,
+          "sameSave": true,
+          "continueEnabled": true
+        },
+        "resumeState": {
+          "moving": 1,
+          "quest": "2/7"
+        },
+        "retained": {
+          "crew": true,
+          "goals": true,
+          "quests": true,
+          "route": true
+        },
+        "resumedCanvas": {
+          "width": 1092,
+          "height": 720,
+          "cssWidth": 1092,
+          "cssHeight": 720
+        },
+        "resumedWheel": "29개 항구 | 1.5x)",
+        "resizedCanvas": {
+          "width": 500,
+          "height": 372,
+          "cssWidth": 500,
+          "cssHeight": 372
+        },
+        "newState": {
+          "saveCleared": true,
+          "moving": 0,
+          "quest": "0/7"
+        },
+        "distCount": 23,
+        "lobbyFilesMatch": true,
+        "lobbyStageMatch": true,
+        "lobbyMainMatch": true,
+        "lobbyFinalPayload": "a14a0cf15684702db21135a2b47c14c400d29b2cafe3ab4a92ba2756fa66d107",
+        "errors": []
+      }
+    }
+  },
+  "resourceFeedback20261118": {
+    "assets": [
+      "src/assets/sfx/pioneer-trade-confirm-v1.wav"
+    ],
+    "runtime_hooks": [
+      "src/App.jsx:doBuy/doSell success"
+    ],
+    "created_original_count": 0,
+    "audio_runtime": "bounded 160ms same-cue interval, max 3 voices; existing mute/volume or TL default-off explicit toggle",
+    "verification": "automated tests and silent decode; not auditioned",
+    "lifecycle": "blur/pagehide stop; unfocused SFX discarded without replay; existing settings input/click microtask stops muted/zero-volume voices; TL idempotent controls and opted-in music focus resume"
+  },
+  "audio_pending_cleanup_20261128": {
+    "observed_at": "2026-11-28T18:45:22.338358+09:00",
+    "changed_player": "src/resourceAudio.mjs",
+    "new_audio_assets": 0,
+    "existing_audio_preserved": true,
+    "tests": "88 Node tests/build/dist",
+    "artifact": "D:/CodexOutputs/Pioneer/Pioneer.exe",
+    "sha256": "e48127c217594b417fee7770e6b73e1d02c660b6819bc7ac6f3300f90fcad565",
+    "verification": "C:\\Users\\bada\\Documents\\Codex\\2026-11-04\\new-chat-5\\outputs\\게임별_보강_진행결과_20261128.md",
+    "limits": "No audible audition/full campaign."
+  }
 }

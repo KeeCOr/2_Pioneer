@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-11-03",
+  "tool": "built-in image_gen.imagegen",
+  "reference": {
+    "title": "Abandon Ship",
+    "url": "https://store.steampowered.com/app/551860/Abandon_Ship/",
+    "adopt": "Maritime paint texture, ivory canvas, weathered timber, recognizable ship silhouettes; original asset designs."
+  },
+  "assets": [
+    {
+      "source": "fleet-harbor-v2.png",
+      "runtime": "fleet-harbor-v2.webp",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "grid": {
+        "columns": 2,
+        "rows": 2
+      },
+      "cells": [
+        "rowboat",
+        "caravel",
+        "galleon",
+        "lisbon"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: production transparent raster sprite atlas for Pioneer, historical ocean merchant game. Create ONE square 2048x2048 sheet with EXACT uniform 2 columns by 2 rows, each cell1024square, NO visible grid. Every subject completely isolated with real transparent alpha, precisely centered in its cell, occupies central 78%, generous clear gutter. Hand painted classical maritime oil/gouache illustration, tactile irregular paint edges, warm ivory canvas, weathered dark oak, muted ochre, oxidized brass. Full readable silhouette, soft consistent upper-left daylight, slightly elevated three-quarter angle. Four assets in reading order: TOP LEFT small sturdy early merchant launch with one short sail mast and a low rounded wooden hull, unmistakably modest starter boat; TOP RIGHT elegant two-masted caravel, triangular cream lateen sails, narrow pointed dark wooden hull; BOTTOM LEFT large three-masted merchant galleon, broad hull, several square cream sails, distinguishable from caravel; BOTTOM RIGHT a compact Portuguese Lisbon trading harbor miniature diorama, cream and ochre terracotta-roof waterfront houses with one prominent pale stone tower, dock and moored small sailboat, ground-island edge soft and irregular, no surrounding sea rectangle. All vessels sail toward upper-right at same angle, sails separated clearly, ship hull at least 20percent of assetheight for readable32pixel display. Rich but broad color shapes no hairline rigging mess. NO water backplate behind ships. No letters,text,numbers,logos,labels,circles,frames,vector appearance,emoji,photorealism,plastic,neon. Original designs, not a copy of any commercial game asset.",
+      "encoding": "WebP q90 alpha100; generated source PNG preserved."
+    },
+    {
+      "source": "ocean-material-v2.png",
+      "runtime": "ocean-material-v2.webp",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: production wide raster background texture beneath a separate world coastline overlay in a historical ocean trading game Pioneer. Generate one landscape1536x1024 image filling entire canvas: a flat top-down expanse of open ocean only, no perspective/horizon. Classical maritime oil painting with tactile gouache and subtle fine irregular brushgrain, desaturated deep Prussianblue and muted petrolteal, slightly warmer greenish shallow water wisps sparsely placed, delicate dispersed silvergray foam glints. Broad very gentle current forms diagonally across image, quiet spacious central water. Dark lowcontrast base values chosen tokeep small ivoryship sprites and harbor labels readable; watercolor-like atmospheric variation but oilpaint surface, richly crafted and natural. Must be an even reusable backing for large navigable map, not dramatic scene. No land, islands, coastlines, rocks, ships, birds, creatures, compass, drawn lines, maps, labels, letters, icons, panels, border, vignette, logos, symbols. No bright neon cyan, no repeating sinewave lines, no modern gradient, no photoreal photograph. Edges similar values for discreet repeated tiling if needed. Original painterly seascape material.",
+      "encoding": "WebP q88; generated source PNG preserved."
+    }
+  ]
+}

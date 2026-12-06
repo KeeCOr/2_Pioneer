@@ -1,0 +1,64 @@
+{
+  "generator": "built-in image_gen.imagegen",
+  "date": "2026-11-06",
+  "mode": "reference image edit, transparent bitmap atlas",
+  "reference_files": [
+    "src/assets/painted/fleet-events-v1.webp",
+    "src/assets/painted/npc-v1/npc-portraits-source-v1.png"
+  ],
+  "ships": {
+    "path": "src\\assets\\painted\\animation-v1\\ships.png",
+    "grid": [
+      4,
+      11
+    ],
+    "cell_px": 189,
+    "rows": [
+      "rowboat",
+      "sloop",
+      "caravel",
+      "brigantine",
+      "galley",
+      "dhow",
+      "merchant",
+      "fluyt",
+      "junk",
+      "galleon",
+      "frigate"
+    ],
+    "frames": "same ship, sail cloth/flag/foam changes; 1.1s four frame loop only while sailing",
+    "bytes": 2522739,
+    "sha256": "2584bfadc272fe0f19f4c9c5bebcbceaba580c980d48f0f14dace7a8fe876a1d"
+  },
+  "crew": {
+    "path": "src\\assets\\painted\\animation-v1\\crew.png",
+    "grid": [
+      4,
+      3
+    ],
+    "cell_px": 362,
+    "rows": [
+      "Marco",
+      "generic young sailor",
+      "hooded elder (reserved, not assigned to named crew)"
+    ],
+    "frames": [
+      "neutral",
+      "speaking slight open",
+      "speaking open",
+      "blink"
+    ],
+    "consumers": [
+      "NPC coach",
+      "arrival Marco",
+      "crew cards and overview"
+    ],
+    "bytes": 2510810,
+    "sha256": "8076242a7fd4480c489eee5204523bc11b513f61bde4a6e6d47082540df5060d"
+  },
+  "constraints": "Original painted style; actual sprite image switching; no procedural image warping, no borrowed game assets. Crew cards use a shared role portrait, not unique art per named crew. No voice or lip sync claimed.",
+  "prompt_set": {
+    "ships": "Create a production game animation sprite atlas based on this reference first ELEVEN ship types only. Exact regular grid FOUR equal columns ELEVEN equal rows, transparent background, no text/borders. Each row same ship in four sequential subtle sailing frames: sail cloth billows, flag flutters, bow foam changes; hull/camera/scale/center/masts registered. Row order small single sail boat, sloop, caravel red crosses, brigantine, striped galley oars, dhow, merchant, fluyt, red junk, ornate galleon, blue frigate. Painterly ivory canvas/dark timber/brass three-quarter facing left. Safe padding, no treasure/storm/whale.",
+    "crew": "Make animation atlas for THREE reference characters. FOUR equal columns THREE equal rows, transparent background no text/borders. Row1 older bearded Marco brown tricorn blue coat, row2 young green cloak sailor, row3 elderly dark hood navigator. Locked square chest-up alignment. Columns neutral eyes open mouth closed, mouth slightly open speaking, different open vowel, eyelids closed mouth closed blink. Preserve identity/clothes/brushwork. Safe margin, no background circles."
+  }
+}

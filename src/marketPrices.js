@@ -38,6 +38,11 @@ export const applyPlayerTradeImpact = (prices, portKey, resource, quantity, side
   };
 };
 
+export const getInformationAge = ({ turnsUntil, turnsRemaining, applied }) => {
+  if (applied || !Number.isFinite(turnsUntil) || !Number.isFinite(turnsRemaining)) return null;
+  return Math.max(0, turnsUntil - turnsRemaining);
+};
+
 export const applyMajorMarketEvent = (prices, { random = Math.random, eventIndex = Date.now() } = {}) => {
   const nextPrices = {};
   const impacts = [];

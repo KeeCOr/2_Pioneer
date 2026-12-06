@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-11-05",
+  "tool": "built-in image_gen.imagegen",
+  "referenceAsset": "fleet-harbor-v2.png (style only)",
+  "source": "harbor-regions-v3.png",
+  "runtime": "harbor-regions-v3.webp",
+  "dimensions": [
+    1254,
+    1254
+  ],
+  "grid": {
+    "columns": 2,
+    "rows": 3
+  },
+  "regions": [
+    "europe",
+    "mediterranean",
+    "arabian",
+    "south_asia",
+    "east_asia",
+    "americas"
+  ],
+  "purpose": "Decorative regional harbor atmosphere; not a historical reconstruction of named ports. All gameplay names and status remain live text.",
+  "encoding": "WebP quality88; generated PNG preserved",
+  "prompt": "Create a production game-art ATLAS for the existing historical maritime merchant game Pioneer. Use attached image only as a STYLE reference: tactile hand-painted oil/gouache, broad readable shapes, ivory sailcloth, weathered oak, ochre, muted verdigris, softly brushed edges. DO NOT reproduce its ships or 2x2 layout. NEW IMAGE: precisely TWO columns and THREE rows, SIX equal edge-to-edge rectangular panels. Overall image aspect ratio 1:1, each panel aspect ratio 3:2. All six equal panels perfectly fill their cells, NO gutters, NO grid lines, NO text, lettering, icons, labels, flags, logos, frames, UI. These are calm elevated waterfront establishing scenes for region identification, not UI mockups. Arrange exactly reading order: 1 TOP LEFT northern European merchant harbor with timber-roof warehouses, stone quays, cream-sail caravel; 2 TOP RIGHT Mediterranean port with pale ochre Italianate arcades, terracotta roofs, cypress; 3 MIDDLE LEFT Arabian port with sunbaked sandstone buildings, a restrained dome and dhow with lateen sail, dry coast; 4 MIDDLE RIGHT South Asian port with lush palms, low red tiled waterfront warehouses and small cargo boats; 5 BOTTOM LEFT East Asian port with dark tiled roofs, layered wooden waterfront and junk with warm cream battened sails; 6 BOTTOM RIGHT tropical American harbor with green coastal hills, simple colonial timber/stone waterfront and merchant sailboat. No caricatures or stereotyped people. Architectural silhouettes must distinguish regions, no oversaturated tourist postcard. Consistent soft overcast early daylight upper left, desaturated deep petrol-teal sea, aged parchment warm highlights. 17th-century maritime painting, original designs. Within EACH cell put harbor architecture in upper half, generous quiet dark teal water across lower third, broad brushwork not tiny clutter. Detailed enough at 200px wide. No maps or charts. No photoreal, vector, cartoon outline, neon, plastic, 3D rendering.",
+  "references": [
+    {
+      "title": "Anno 1800 Console Edition Accessibility Spotlight",
+      "url": "https://news.ubisoft.com/en-gb/article/6xDLQxuay1FASfTGQyquJl",
+      "adopt": "Readable text and layout, stepwise route decisions",
+      "avoid": "Copying commercial UI/assets, unnecessary route setup stages"
+    },
+    {
+      "title": "Charting the Sea — National Maritime Museum",
+      "url": "https://www.hetscheepvaartmuseum.com/whats-on/exhibitions/charting-the-sea",
+      "adopt": "Sea/coast/place-name hierarchy; hand colored Blaeu chart reviewed",
+      "avoid": "Dense decorative rhumb lines or small historic lettering behind live information"
+    }
+  ]
+}

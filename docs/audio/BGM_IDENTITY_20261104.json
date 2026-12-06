@@ -1,0 +1,97 @@
+{
+  "project": "2_Pioneer",
+  "date": "2026-11-04",
+  "source": "C:\\work\\project-resume\\games-latest\\2_Pioneer",
+  "tracks": [
+    {
+      "duration": 60.0,
+      "render_cycle_seconds": 60.0,
+      "notes_per_cycle": 672,
+      "tempo_us": 625000,
+      "cycle_beats": 96.0,
+      "composition_revision": 2,
+      "project": "2_Pioneer",
+      "track_id": "2_Pioneer",
+      "title": "먼 항구의 바람",
+      "identity": "항해·오보에와 아코디언의 6/8 뱃노래",
+      "bpm": 96,
+      "meter_quarter_beats": 3,
+      "hook_scale_degrees": [
+        0,
+        4,
+        5,
+        4,
+        2,
+        1,
+        2,
+        0
+      ],
+      "hook_rhythm": [
+        3,
+        1,
+        2,
+        2,
+        3,
+        1,
+        2,
+        2
+      ],
+      "instruments_gm_zero_based": [
+        68,
+        21
+      ],
+      "mode": "major",
+      "tonic_midi": 67,
+      "ogg": "D:\\CodexWork\\20261104-game-bgm\\rendered\\2_Pioneer.ogg",
+      "midi": "D:\\CodexWork\\20261104-game-bgm\\rendered\\2_Pioneer.mid",
+      "sample_rate": 44100,
+      "channels": 2,
+      "frames": 2646000,
+      "peak": 0.27148568630218506,
+      "rms": 0.061179060488939285,
+      "seam_step": 0.0018471225630491972,
+      "sha256": "264f1be8e3a63fb5684c1035a75a7ded77f28adc15d88c995bc0b378e7a5ad25",
+      "loudness_pre_normalization": {
+        "input_i": "-28.51",
+        "input_tp": "-18.75",
+        "input_lra": "3.00",
+        "input_thresh": "-38.51",
+        "output_i": "-20.41",
+        "output_tp": "-10.42",
+        "output_lra": "2.30",
+        "output_thresh": "-30.41",
+        "normalization_type": "dynamic",
+        "target_offset": "-0.59"
+      },
+      "composition": "Original MIDI leitmotif and arrangement; rendered with GeneralUser GS 2.0.3 and FluidSynth 2.6.2.",
+      "soundfont_license_url": "https://github.com/mrbumpy409/GeneralUser-GS/blob/main/documentation/LICENSE.txt",
+      "auditory_review": "not verified; signal and asset checks only"
+    }
+  ],
+  "installed_assets": [
+    {
+      "track_id": "2_Pioneer",
+      "path": "src/assets/audio/bgm_main_loop.ogg",
+      "before_sha256": "b50608b36da003bdbd0d8df3d9bc40158a055a8479cc11d48effc4a104acc2e4",
+      "before_bytes": 36619,
+      "sha256": "264f1be8e3a63fb5684c1035a75a7ded77f28adc15d88c995bc0b378e7a5ad25",
+      "bytes": 986727,
+      "duration": 60.0,
+      "title": "먼 항구의 바람"
+    },
+    {
+      "track_id": "2_Pioneer",
+      "path": "public/audio/bgm_main_loop.ogg",
+      "before_sha256": "b50608b36da003bdbd0d8df3d9bc40158a055a8479cc11d48effc4a104acc2e4",
+      "before_bytes": 36619,
+      "sha256": "264f1be8e3a63fb5684c1035a75a7ded77f28adc15d88c995bc0b378e7a5ad25",
+      "bytes": 986727,
+      "duration": 60.0,
+      "title": "먼 항구의 바람"
+    }
+  ],
+  "playback": "existing owner preserved",
+  "verification": "media decoded and measured; game-specific tests recorded separately",
+  "executable_updated": false,
+  "perceptual_identification": "unverified; requires blind listening"
+}

@@ -1,0 +1,20 @@
+/* A manual popover enters the browser top layer without making the game inert. */
+.marco-coach { position:fixed; inset:auto; left:16px; bottom:44px; margin:0; width:min(660px,calc(100vw - 32px)); box-sizing:border-box; max-height:calc(100dvh - 100px); overflow:auto; z-index:1000; display:grid; grid-template-columns:160px minmax(0,1fr); gap:16px; align-items:center; padding:8px; border:0; border-radius:0; background:transparent; color:#253c3f; box-shadow:none; pointer-events:none; }
+.marco-coach::backdrop { background:transparent; pointer-events:none; }
+.marco-coach-illustration { width:160px; aspect-ratio:1; background-size:300% 100%; background-position:left center; background-repeat:no-repeat; filter:drop-shadow(0 3px 4px #06191f70); }
+.marco-coach-copy { min-width:0; pointer-events:auto; }
+.marco-coach-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px; color:#284b4c; font-size:12px; }
+.marco-coach-heading button { min-height:32px; padding:4px 8px; font-size:11px; background:transparent; border:0; color:#415a54; }
+.marco-coach .marco-speech { padding:12px 16px; font-size:16px; line-height:1.65; border:0; border-radius:18px; background:#e1d5b7; color:#253c3f; box-shadow:0 4px 12px #06191f40; }
+.marco-coach .marco-dialogue-line { word-break:keep-all; overflow-wrap:break-word; }
+.marco-button-location { font-size:12px; color:#415a54; margin:8px 0; }
+.marco-coach-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.marco-coach-controls button { min-height:32px; padding:5px 8px; border:0; background:transparent; color:#415a54; font-size:11px; }
+.marco-coach-controls .coach-next { background:#284b4c; color:#fff4d8; font-weight:700; border-radius:6px; }
+.marco-coach-controls .marco-beat-count { margin:0; font-size:11px; color:#415a54; }
+.marco-coach button:focus-visible { outline:2px solid #284b4c; outline-offset:2px; }
+.marco-current-target { outline:2px solid #f1d59a; outline-offset:2px; box-shadow:0 0 0 3px #172f36; }
+@media(max-width:1050px){ .marco-coach { grid-template-columns:110px minmax(0,1fr); gap:10px; } .marco-coach-illustration { width:110px; } .marco-coach .marco-speech { font-size:14px; padding:10px 12px; } }
+@media(max-width:650px){ .marco-coach { left:8px; bottom:12px; width:calc(100vw - 16px); grid-template-columns:74px minmax(0,1fr); gap:8px; padding:10px; } .marco-coach-illustration { width:74px; align-self:start; margin-top:28px; } .marco-coach .marco-speech { padding:8px 10px; font-size:13px; } .marco-button-location { font-size:11px; margin:5px 0; } .marco-coach-heading { font-size:11px; } .marco-coach-controls { gap:4px; } .marco-coach-controls button { padding:4px 6px; min-height:30px; } }
+
+@media(max-width:650px){ .pioneer-play-layout .pioneer-fleet-column { flex-basis:20vh; max-height:20vh; min-height:150px; } }

@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-11-03",
+  "generator": "built-in image_gen.imagegen",
+  "character": "항해사 마르코",
+  "source": "npc-portraits-source-v1.png",
+  "sourceDimensions": [
+    2172,
+    724
+  ],
+  "grid": {
+    "columns": 3,
+    "rows": 1
+  },
+  "cell": 0,
+  "runtime": "navigator-marco-v1.webp",
+  "derivative": "Exact cell crop resized to256x256, alpha preserved; PNG and WebP q90 alpha100.",
+  "prompt": "Use case: stylized-concept. Asset type: three original NPC portrait cutouts for indie strategy games. One landscape1536x1024 image with EXACT3equalverticalcolumns, NO visiblegrid. TRUEtransparentbackground everywhere outside each portrait. Each bust centered in its column with generous12percentclearhorizontalgutters, portraitisolated fromneighbors; headandshoulders only endingatmidchest, looking gently towardviewer, same scale, eyesupperthird, no hatsorpropscrosscolumn. Handpainted gouache and subtleoilbrushtexture, expressive maturefaces, darkhanddrawncontours and broad readablevalue shapes. Tactile fabric/skin/hair, matte notglossy, NOT flatvector/emoji/photo/3Drender. Characters LEFT: Marco, friendly fictional Portuguese navigator aged50 with warmbrownskin, saltandpepper beard, worn browntricorne, ivory linen shirt, mutednavy maritimecoat and smallbrasscompasspendant, warmochre highlights, quietconfident welcoming smile, authentichistoricalmerchantmaritimefeel. CENTER: Bran, fictional veteran woman tacticalinstructor aged40 with tan complexion, short darkhair with silvertouch, visiblefriendlyconfidentface, practical mutedmossgreen cloak over brownleather and modestironpauldron, creamneckcloth, no helmet, no weapons, calmfirm expression, paintedmedievaltacticalillustration. RIGHT: Mira, fictional elderlycourtadvisor woman aged65 with palecoolskin, silverhair underdeepcharcoalhood, understatedivorycollar and tarnishedgoldclasp, desaturatedslateblue robe, warmintelligentexpression, graphicnovel gothicpaintedlook, no magicalglow. Portraitsoriginal, dignified, naturalanatomy, recognizablydifferentage/gender/face/clothing, allreadable at48pixels. No framedcards, medallions, decorativeborder, circularcrop, parchment, speechbubbles, letters,text,numbers,logos,buttons,backplates. Cleanrealalpha.",
+  "master": "navigator-marco-v1.png",
+  "largeDialogueRuntime": {
+    "updatedAt": "2026-11-06",
+    "source": "npc-portraits-source-v1.png",
+    "sourceCellDimensions": [
+      724,
+      724
+    ],
+    "runtime": "src/BeginnerQuestCard.jsx; first cell displayed using CSS background-size 300% 100%",
+    "displayWidths": {
+      "desktop": 337,
+      "minimumDesktop": 256,
+      "mobile": 220
+    },
+    "note": "Original pixels reused. Existing 256px small portrait remains for HUD/arrival."
+  }
+}

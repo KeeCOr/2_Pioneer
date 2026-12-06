@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-07",
+  "generator": "built-in image_gen.imagegen",
+  "reference": "src/assets/painted/world-terrain-v1.png",
+  "materials": {
+    "path": "src/assets/painted/terrain-detail-materials-v1.png",
+    "width": 1774,
+    "height": 887,
+    "grid": [
+      4,
+      2
+    ],
+    "prompt": "Create a production tile atlas for a hand-painted nautical world-map game, matching the reference's landscape colors and gouache/oil brushwork. EXACT grid FOUR equal columns TWO equal rows. All eight tiles square, edge-to-edge material textures with no gaps, no labels, no borders, no transparency. Each tile independently seamless/repeating without visible seams. Tile order row1: temperate sage olive grassland with fine blades/earth; dark green forest ground with tiny moss and leaf litter (no large trees); warm golden ochre desert sand with subtle tiny dune ripples; pale ivory snowy tundra with small blue-gray icy rock flecks. Row2: gray-brown rocky mountain ground with tiny geological strata; rich emerald tropical forest ground; dry tan-green savanna grassland; warm beige sandy coast ground. Overhead view, fine tactile high-resolution painted ground details, organic non-repeating brushwork, subdued contrast, no big mountains, no icons, no buildings, no hexes, no UI. These are ground materials for close zoom, not another whole-world map. Output 2048x1024 or larger, minimum512x512 usable pixels per square material tile.",
+    "bytes": 3553917,
+    "sha256": "4f8e4c077d23851a4f0ad7d1c849df3120f002d21babb625cbc05d684596e27f"
+  },
+  "features": {
+    "path": "src/assets/painted/terrain-detail-features-v2.png",
+    "width": 1774,
+    "height": 887,
+    "grid": [
+      4,
+      2
+    ],
+    "prompt": "Create a high-resolution hand-painted landscape feature sprite atlas for this nautical world-map game's close zoom. Exactly FOUR equal columns and TWO equal rows, each cell square, genuine transparent background around each isolated feature. No cell borders, no text. Match reference earthy gouache/oil miniature terrain, overhead three-quarter relief, lighting upper left. Row1 cells: 1 small irregular snow-capped Alpine mountain ridge with3peaks; 2 warm gray-brown rocky mountain ridge3peaks; 3 compact lush mixed green temperate forest grove of8trees; 4 dark evergreen pine grove of8trees. Row2: 5 rich emerald tropical palm/rainforest grove; 6 small irregular golden sand dune group; 7 snowy ice crag group; 8 sparse dry savanna shrubs and grass tussocks. Each feature centered with generous transparent padding, no ground square, no sea, no symbols, no UI. Organic painted silhouettes, fine crisp branches/rock strata/snow caps, moderate contrast, readable at small scale but richly detailed at close zoom. Not flat vector icons. Output2048x1024 or larger, each cell at least512 square. Feature sprites only, do not redraw full world map.",
+    "cleanupPrompt": "Clean production alpha extraction edit ONLY. Preserve the exact 4-column 2-row atlas, all eight mountain/forest/dune sprites, their positions, size, painting details, transparent padding and cell registration. REMOVE ALL gray/white cloudy background, mist, light ground haze, atmospheric glow and soft white halos between or around the features. Outside actual trees/rocks/ground immediately belonging to each small object must be 100% transparent alpha0. Tight clean cutouts with antialias just at actual painted silhouette. Each isolated feature should sit cleanly on a dark green game map with no white or pale rectangle/halo. Do not repaint the feature interiors. No checkerboard. Do not change canvas dimensions.",
+    "bytes": 1967607,
+    "sha256": "0b5f41194a77a6e631865ffa7ec376049af8cab88a7f94bd6fa6404d264bd9d3"
+  },
+  "runtime": {
+    "consumer": "src/terrainDetail.js via App MapSeaCanvas",
+    "lod": "Overview art to2.2x; blend to detailed renderer by4x; full detail to original maximum24x. No zoom cap reduction.",
+    "coast": "Original mask threshold24 traced to closed rings including lakes; RDP1.2 source pixel tolerance plus cubic curve smoothing. Display approximation, not byte-identical mask at close zoom. Navigation coordinates/masks unchanged.",
+    "materials": "Eight1024px runtime patterns assembled from toroidal feathered rotated patches of actual generated material. Biome masks softly blend broad geographic regions. Rock/coast material cells reserved.",
+    "features": "World anchored generated groves/dunes/mountains with seeded position/size, clipped to coast. Only visible sprites submitted. Biomes/chains decorative, not surveyed high-resolution geographic data.",
+    "maxPatternRepeatCssPx": 360
+  },
+  "qa": {
+    "tests": 72,
+    "additionalGeometryTests": 5,
+    "highDpiMaxZoom": {
+      "zoom": "29개 항구 | 24.0x)",
+      "canvas": {
+        "width": 2216,
+        "height": 1514,
+        "cssWidth": 1108,
+        "cssHeight": 757,
+        "mode": "1",
+        "features": "32"
+      },
+      "errors": []
+    },
+    "deepSeaSamples": 63,
+    "deepSeaLeakSamples": 0,
+    "initialPreparationMs": 167.20000004768372,
+    "cachedCpuSubmissionMedianMs": 0.5,
+    "cachedCpuSubmissionMaxMs": 41.299999952316284,
+    "timingScope": "Headless Chromium command submission, not guaranteed GPU frame rate",
+    "nativeFinal": {
+      "nativeForest": {
+        "zoom": "29개 항구 | 24.0x)",
+        "mode": "1",
+        "features": "29"
+      },
+      "returnedOverview": "0",
+      "moving": 1,
+      "quest": "2/7",
+      "errors": []
+    }
+  },
+  "limitations": "Shared miniature terrain sprites and stylized biome regions; not a unique geographically detailed regional survey/map image. Long-duration, all GPUs and every world region not separately tested."
+}

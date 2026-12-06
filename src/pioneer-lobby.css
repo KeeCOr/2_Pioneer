@@ -1,0 +1,25 @@
+.pioneer-lobby { min-height:100dvh; position:relative; display:flex; align-items:center; padding:clamp(24px,6vw,96px); box-sizing:border-box; isolation:isolate; color:#eee5cd; background:#153640 url('./assets/painted/ocean-surface-v3.webp') center/cover no-repeat; overflow-x:hidden; }
+.pioneer-lobby::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#102932f5 0%,#102932e8 30%,#10293270 64%,#10293220 100%),linear-gradient(0deg,#102932af,transparent 60%); }
+.lobby-menu { width:min(400px,100%); position:relative; z-index:1; padding:24px 0; }
+.lobby-brand { margin-bottom:38px; }
+.lobby-brand h1 { margin:0; }
+.lobby-brand h1 img { width:100%; max-width:320px; height:auto; clip-path:inset(0 0 20% 0); }
+.lobby-brand>img { width:220px; max-width:90%; height:auto; margin-top:12px; }
+.lobby-kicker { font:700 15px Georgia,'Noto Serif KR',serif; letter-spacing:.15em; margin:0 0 20px; color:#d8bf83; }
+.lobby-save-summary { padding:16px 0; margin-bottom:18px; border-top:1px solid #d1ba7966; border-bottom:1px solid #d1ba7944; }
+.lobby-save-summary strong { font-size:15px; }
+.lobby-save-summary p,.lobby-save-empty { font-size:13px; line-height:1.8; color:#cfdbd6; margin:6px 0; overflow-wrap:anywhere; }
+.lobby-save-empty { margin:0 0 24px; }
+.lobby-actions { display:grid; gap:12px; }
+.lobby-start { width:100%; min-height:54px; padding:12px 20px; border:1px solid #a5aa8d; border-radius:4px; font-size:17px; font-weight:700; text-align:left; transition:background-color .15s,border-color .15s; }
+.lobby-start.is-primary { color:#19343b; background:#d4bd85; border-color:#e1cf9a; }
+.lobby-start.is-primary:hover { background:#e5d3a0; }
+.lobby-start.is-secondary { background:#142f3799; color:#eee3c5; }
+.lobby-start.is-secondary:hover { background:#284b51; border-color:#d9c48e; }
+.lobby-start:focus-visible { outline:3px solid #fff0c7; outline-offset:4px; }
+.lobby-start:disabled { color:#91a3a6; background:#18333a80; border-color:#607779; cursor:not-allowed; }
+.lobby-replace-note,.lobby-error { font-size:12px; line-height:1.7; margin:18px 0 0; color:#c5d0ca; }
+.lobby-error { color:#f6b7a9; }
+.lobby-vessel { position:absolute; right:5vw; top:50%; transform:translateY(-50%); width:clamp(280px,43vw,640px); aspect-ratio:1; background-size:200% 200%; background-position:0 100%; background-repeat:no-repeat; clip-path:polygon(0 0,100% 0,100% 60%,95% 60%,95% 100%,0 100%); filter:drop-shadow(0 22px 28px #06232b80); pointer-events:none; }
+@media(max-width:900px){ .lobby-menu { width:min(360px,62%); } .lobby-vessel { right:-7vw; opacity:.8; } }
+@media(max-width:600px){ .pioneer-lobby { padding:24px; align-items:flex-end; } .lobby-menu { width:100%; padding-top:24vh; } .lobby-brand { margin-bottom:24px; } .lobby-brand h1 img { max-width:300px; } .lobby-vessel { top:18%; right:0; width:220px; opacity:.7; } .pioneer-lobby::before { background:linear-gradient(0deg,#102932fa 0%,#102932ec 45%,#10293250 100%); } }

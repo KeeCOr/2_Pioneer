@@ -1,0 +1,53 @@
+/* Main navigation, chart and fleet share the existing petrol/ivory/brass palette. */
+.voyage-atmosphere { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:2; }
+.pioneer-topbar.voyage-topbar { background:#152e35; border-bottom-color:#7e8069; }
+.voyage-tools .voyage-tool { border-radius:3px; border-color:#657b72; color:#e3ddc9; }
+.voyage-tools .voyage-market { color:#20383b; background:#d6bb83; }
+.voyage-tools .voyage-tool:hover { background:#38534f; }
+.voyage-tools .voyage-market:hover { background:#e3cd9e; }
+.pioneer-fleet-column { background:#162f36; padding-right:2px; border-left-color:#748174; }
+.fleet-panel-heading { padding:6px 4px 8px; font-size:14px; border-bottom:1px solid #64766a; }
+.pioneer-fleet-column > .card { background:#1c3740; border:1px solid #61756d; box-shadow:none; border-radius:4px; }
+.pioneer-fleet-column .ship-status-hero { background:#16313a; }
+.voyage-map-toolbar { padding:3px 0 6px; }
+.ocean-map { border-color:#9b966e; }
+.ship-map-button.is-moving { width:62px; height:62px; }
+.ship-map-button.is-moving .ship-at-sea > span { width:54px; height:54px; }
+.ship-map-button.is-moving .ship-chart-selection { border-color:#ead9a8; background:rgba(19,58,63,.28); }
+.ship-map-label { background:#132e35e8; color:#efe4c7; font-size:11px; padding:2px 6px; }
+.voyage-passage { position:absolute; z-index:26; left:16px; bottom:16px; width:min(340px,calc(100% - 32px)); padding:12px 14px; border:1px solid #9d9c7c; border-radius:4px; background:#142f37ee; color:#e5dec9; pointer-events:none; }
+.voyage-passage > div { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.voyage-passage strong { font-family:Georgia,serif; font-size:15px; }
+.voyage-passage span,.voyage-passage p { font-size:11px; color:#c6d1bf; }
+.voyage-passage p { margin-top:5px; }
+.voyage-passage progress { display:block; width:100%; height:3px; margin-top:10px; accent-color:#d6bb83; }
+@media(max-width:650px){ .voyage-passage { left:8px; bottom:8px; width:calc(100% - 16px); padding:8px 10px; } .voyage-passage strong { font-size:12px; } .pioneer-fleet-column { border-left:0; } }
+@media(prefers-reduced-motion:reduce){ .pioneer-game .ship-at-sea { animation:none; } }
+
+.ocean-map .voyage-booster-control { background:#1d454c; color:#f0dfb5; border-color:#b6a678; box-shadow:0 3px 8px #071e2666; font-size:11px; }
+
+/* Let the painted sea and real wakes read without a diagonal overlay pattern. */
+.ocean-map::before { content:none; }
+.ocean-map::after { background:none; box-shadow:inset 0 0 30px #072c431f; }
+
+/* WoWS reference: water contact and ship-first presentation, in existing painted art. */
+.voyage-passage { left:auto; right:12px; top:12px; bottom:auto; width:min(310px,calc(100% - 24px)); padding:10px 12px; }
+.voyage-passage .passage-destination { font-size:14px; color:#eee2c5; margin-top:6px; }
+.voyage-passage .passage-facts { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:6px; }
+.ship-showcase { position:relative; isolation:isolate; overflow:hidden; min-height:320px; }
+.ship-showcase .gallery-ship-art { position:relative; z-index:2; width:min(350px,85%); }
+.showcase-water { position:absolute; inset:48% -10% -5%; background:repeating-linear-gradient(174deg,transparent 0 18px,#bdd9c01c 19px,transparent 22px 45px); transform:skewY(-3deg); opacity:.6; animation:showcase-water 12s linear infinite; }
+.showcase-caption { position:absolute; bottom:12px; left:20px; z-index:3; font-size:11px; color:#e4d8b9; }
+.ship-gallery-highlights { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding:12px 0 16px; border-bottom:1px solid #698079; margin-bottom:14px; }
+.ship-gallery-highlights span { font-size:11px; color:#b7c8bd; }
+.ship-gallery-highlights strong { display:block; font:600 22px Georgia,serif; color:#ead8af; margin-top:4px; }
+.harbor-arrival .arrival-depth { position:relative; overflow:hidden; isolation:isolate; min-height:132px; flex-basis:140px; }
+.arrival-depth .arrival-harbor-backdrop { position:absolute; inset:0; width:100%; height:100%; opacity:.8; background-size:200% 300%; }
+.arrival-water { position:absolute; inset:55% 0 0; background:repeating-linear-gradient(177deg,#163f4a55 0 9px,#b4cdbb44 10px,transparent 12px 20px); animation:arrival-water 8s linear infinite; }
+.arrival-port-silhouette { position:absolute; right:-12px; top:8px; opacity:.65; transform:scale(.7); transform-origin:top right; }
+.arrival-foreground-ship { position:absolute; left:12px; bottom:4px; width:85px; height:85px; filter:drop-shadow(0 5px 3px #061f2b99); }
+[data-sprites-paused="true"] .arrival-water { animation-play-state:paused; }
+@keyframes showcase-water { to { transform:translateX(30px) skewY(-3deg); } }
+@keyframes arrival-water { to { transform:translateX(10px); } }
+@media(max-width:650px){ .voyage-passage { top:8px; right:8px; left:auto; bottom:auto; width:min(260px,calc(100% - 16px)); } .ship-showcase { min-height:240px; } .ship-showcase .gallery-ship-art { width:min(250px,85%); } .harbor-arrival .arrival-depth { flex-basis:88px; min-height:112px; } .arrival-foreground-ship { width:70px; height:70px; left:2px; } }
+@media(prefers-reduced-motion:reduce){ .showcase-water,.arrival-water { animation:none; } }

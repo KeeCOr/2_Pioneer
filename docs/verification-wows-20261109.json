@@ -1,0 +1,106 @@
+{
+  "date": "2026-11-09",
+  "version": "1.10.0",
+  "scope": "User approved WoWS reference proposals; Codex implements directly under explicit request.",
+  "referenceRecord": "docs/design-references/2026-11-05-harbor-reference-review.md",
+  "tests": {
+    "passed": 79,
+    "failed": 0
+  },
+  "web": {
+    "gallery": {
+      "desktopArtWidth": 350,
+      "viewports": [
+        [
+          1440,
+          1000
+        ],
+        [
+          800,
+          650
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "horizontalOverflow": false,
+      "scrollToConfirm": true,
+      "selectConfirmed": true
+    },
+    "voyage": {
+      "actualRoute": "Lisbon to London",
+      "quest": "2/7",
+      "etaAndCargo": true,
+      "wakeSegmentsObserved": 44,
+      "pausedCanvasEqual": true,
+      "reducedMotionWaterEqualWithCameraFixed": true,
+      "notes": "With live follow-camera/ship updates entire canvas need not remain identical in reduced motion; stationary-camera ocean region is identical.",
+      "responsiveHUDInsideMap": true,
+      "pageErrors": []
+    },
+    "fixture": {
+      "weather": "roughsea",
+      "dpr": 2,
+      "backing": [
+        1520,
+        800
+      ],
+      "landInteriorSamples": 398,
+      "landLeaks": 0,
+      "arrivalLayers": true,
+      "arrivalWaterPause": "paused",
+      "arrivalReducedMotion": "none"
+    }
+  },
+  "finalExecutable": {
+    "gallery": {
+      "artWidth": 350,
+      "highlights": "적재량25속도 지수100승무원 정원2명",
+      "confirm": true
+    },
+    "passage": "황금 수호자호\n항해 중 · 1%\n\n런던 향하는 중\n\n도착 예상 04:20\n화물 8개\n맑음",
+    "wake": {
+      "segments": "8",
+      "state": "calm"
+    },
+    "version": "1.10.0",
+    "exeSHA256": "a26e4fdf5322eca02169049ed84c10583498e9b61dba80d4c4b07756436527d2",
+    "asarSHA256": "5f9c3f5f12fd725d7a0102777d7150cb6dea6234ad0edfd0bc1f200f2851a0df",
+    "stageMatches": true,
+    "distFiles": 24,
+    "mismatches": [],
+    "mainMatch": true,
+    "errors": []
+  },
+  "limitations": [
+    "Map zoom source-art softness remains unresolved; this work does not replace terrain assets or add multiresolution tiles.",
+    "No new commercial reference assets copied; existing painted assets reused.",
+    "Desktop hardware performance and prolonged fleet stress were not benchmarked."
+  ],
+  "naturalArrival": {
+    "state": "natural_voyage_completed_and_docked",
+    "quest": "3/7",
+    "note": "Observed docked fleet and London market after natural voyage. Eight-second transient arrival card had elapsed before capture; replayed arrival from isolated near-destination save to inspect the card."
+  },
+  "arrivalReplay": {
+    "text": "런던 입항\n\n황금 수호자호 · 화물 8개를 싣고 도착\n\n항해사 · 무사히 도착했어요. 시세와 수수료를 보고 판매를 결정해 보세요.\n\n닫기",
+    "layers": true,
+    "inline": true,
+    "inDialog": true
+  },
+  "trade": {
+    "quest": "4/7",
+    "dialog": 1,
+    "errors": []
+  },
+  "selfEvaluation": {
+    "skill": "agent-self-evaluation",
+    "accuracy": 4,
+    "completeness": 4,
+    "clarity": 4,
+    "actionability": 5,
+    "conciseness": 4,
+    "evidence": "Final EXE/payload verified and web full voyage observed docked; transient arrival card replayed from near-destination save. Hardware stress/perceived art quality await broader feedback."
+  }
+}

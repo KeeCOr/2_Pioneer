@@ -1,0 +1,257 @@
+/* Harbor/market header art + map toolbar refinement.
+   Imported from App.jsx, so it loads BEFORE index.css: selectors use 2+ classes to win over utilities. */
+.harbor-refined {
+  --hr-petrol: #172b34;
+  --hr-petrol-deep: #11222a;
+  --hr-petrol-line: #2f4a50;
+  --hr-ivory: #efe6cf;
+  --hr-ivory-dim: #c9c2ab;
+  --hr-ochre: #d8b86e;
+  --hr-brass: #a8915f;
+  --hr-up: #8fc79a;
+  --hr-down: #e0907a;
+}
+
+.harbor-scene {
+  display: block;
+  flex: 0 0 auto;
+  width: 144px;
+  aspect-ratio: 3 / 2;
+  background-size: 200% 300%;
+  background-repeat: no-repeat;
+  border: 1px solid #a8915f;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #0b161b66, 0 4px 12px #06141a66;
+}
+
+/* ── 항구 시세창 ── */
+.harbor-refined.harbor-price-panel.game-modal-frame {
+  background-color: var(--hr-petrol);
+  border-color: #a8915f66 !important;
+  border-radius: 6px;
+  color: var(--hr-ivory);
+}
+.harbor-refined .harbor-price-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 16px;
+  background: linear-gradient(180deg, #1c3439ee, #152a31ee);
+  border-bottom: 1px solid var(--hr-brass);
+}
+.harbor-refined .harbor-heading { flex: 1; min-width: 0; }
+.harbor-refined .harbor-heading-title {
+  margin: 0;
+  color: var(--hr-ivory);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.harbor-refined .harbor-heading-region {
+  display: block;
+  margin-top: 2px;
+  color: var(--hr-ochre);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+.harbor-refined .harbor-status-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 6px;
+}
+.harbor-refined .harbor-status {
+  padding: 1px 8px;
+  border: 1px solid var(--hr-petrol-line);
+  border-radius: 3px;
+  background: #0f1f2588;
+  color: var(--hr-ivory-dim);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.harbor-refined .harbor-status.is-open { border-color: #6f8f6a; color: #b9d3a8; }
+.harbor-refined .harbor-status.is-locked { border-color: #6b6658; color: #bdb5a0; }
+.harbor-refined .harbor-status.is-new { border-color: #4f7f82; color: #a9d0cc; }
+.harbor-refined .harbor-status.is-candidate { border-color: var(--hr-ochre); color: var(--hr-ochre); }
+.harbor-refined .harbor-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 6px;
+  color: var(--hr-ivory-dim);
+  font-size: 0.75rem;
+}
+.harbor-refined .harbor-summary .is-up { color: var(--hr-up); }
+.harbor-refined .harbor-summary .is-down { color: var(--hr-down); }
+.harbor-refined .harbor-summary .is-unlock { color: var(--hr-ochre); }
+.harbor-refined .harbor-close {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--hr-petrol-line);
+  border-radius: 50%;
+  color: var(--hr-ivory-dim);
+  font-size: 1rem;
+  line-height: 1;
+}
+.harbor-refined .harbor-close:hover { color: var(--hr-ivory); border-color: var(--hr-brass); }
+.harbor-refined .harbor-close:focus-visible,
+.harbor-refined .harbor-res-item:focus-visible { outline: 2px solid var(--hr-ivory); outline-offset: 2px; }
+
+.harbor-refined .harbor-res-list { background: #11232acc; border-right: 1px solid var(--hr-petrol-line); }
+.harbor-refined .harbor-res-item { border-left: 3px solid transparent; border-bottom: 1px solid #2f4a5044; }
+.harbor-refined .harbor-res-item:hover { background: #1d363c; }
+.harbor-refined .harbor-res-item.is-selected { background: #233f44; border-left-color: var(--hr-ochre); }
+.harbor-refined .harbor-chart-frame {
+  height: 160px;
+  background: #0e1c22;
+  border: 1px solid var(--hr-petrol-line);
+  border-radius: 4px;
+}
+.harbor-refined .harbor-ledger-cell {
+  background: #11232acc;
+  border: 1px solid var(--hr-petrol-line);
+  border-radius: 4px;
+}
+.harbor-refined .harbor-route-panel {
+  background: #1c3135;
+  border: 1px solid #a8915f88;
+  border-radius: 4px;
+}
+
+/* ── 거래소 헤더 ── */
+.market-art-header .market-heading-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.market-art-header .market-close:focus-visible { outline: 2px solid #efe6cf; outline-offset: 2px; }
+
+/* ── 지도 툴바 ── */
+.voyage-map-toolbar.voyage-map-toolbar-refined { flex-wrap: wrap; row-gap: 4px; }
+.voyage-map-toolbar-refined .voyage-map-title { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.voyage-map-toolbar-refined .voyage-map-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.voyage-map-toolbar-refined .voyage-zoom-group {
+  display: inline-flex;
+  border: 1px solid #a8915f99;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.voyage-map-toolbar-refined .voyage-map-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 32px;
+  min-height: 30px;
+  padding: 0 6px;
+  color: #e2cf9e;
+  font-size: 12px;
+  font-weight: 700;
+  background: transparent;
+}
+.voyage-map-toolbar-refined .voyage-zoom-group .voyage-map-control + .voyage-map-control { border-left: 1px solid #a8915f55; }
+.voyage-map-toolbar-refined .voyage-map-control:hover:not(:disabled) { background: #a8915f22; }
+.voyage-map-toolbar-refined .voyage-map-control:focus-visible { outline: 2px solid #efe6cf; outline-offset: 1px; }
+.voyage-map-toolbar-refined .voyage-follow-toggle { border: 1px solid #4f7f82; border-radius: 4px; color: #a9d0cc; }
+.voyage-map-toolbar-refined .voyage-follow-toggle[aria-pressed="true"] { background: #4f7f82; border-color: #a9d0cc; color: #0f1f25; }
+.voyage-map-toolbar-refined .voyage-follow-toggle:disabled { opacity: 0.45; cursor: not-allowed; }
+.voyage-map-toolbar-refined .voyage-pause-toggle { border: 1px solid #5a6a68; border-radius: 4px; color: #c9c2ab; }
+.voyage-map-toolbar-refined .voyage-pause-toggle[aria-pressed="true"] { border-color: #d8b86e; color: #d8b86e; }
+
+@media (max-width: 650px) {
+  .harbor-scene { width: 96px; }
+  .harbor-refined .harbor-price-header { gap: 10px; padding: 10px 12px; }
+}
+
+/* ── 최종 품질 보정 (항구 시세창 범위 한정) ── */
+.harbor-refined.harbor-price-panel .text-slate-500,
+.harbor-refined.harbor-price-panel .text-slate-600 { color: #b8c7bf; }
+.harbor-refined.harbor-price-panel .text-slate-400 { color: #c2cec5; }
+.harbor-refined.harbor-price-panel .text-emerald-400 { color: #a4d1ac; }
+.harbor-refined.harbor-price-panel .text-red-400 { color: #edaa95; }
+.harbor-refined.harbor-price-panel .text-yellow-400 { color: #ead29c; }
+.harbor-refined.harbor-price-panel .harbor-chart-frame { flex-shrink: 0; }
+.harbor-refined.harbor-price-panel .harbor-res-item { border-left: 1px solid transparent; border-bottom: 2px solid transparent; }
+.harbor-refined.harbor-price-panel .harbor-res-item.is-selected {
+  background: #233f44;
+  border-left-color: transparent;
+  border-bottom-color: var(--hr-brass);
+  box-shadow: inset 0 0 0 1px #a8915f55;
+}
+
+/* ── 네이티브 항구 대화상자 (top layer · 배경 inert) ── */
+/* :where() keeps specificity 0 so utility classes (p-4, flex) on the dialog still apply. */
+:where(.pioneer-harbor-dialog) {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.pioneer-harbor-dialog:not([open]) { display: none; }
+.pioneer-harbor-dialog::backdrop { background: #041118b8; }
+
+@media (min-width: 901px) {
+  .harbor-price-panel .harbor-res-list { width: 224px; }
+}
+
+/* ── 거래소 주문 영역 (수량 + 매입/판매) ──
+   고정 240px 주문 열이 좁은 창에서 수량 패널을 ~44px로 눌러 겹침 발생 → 900px 이하에서 세로 적층. */
+.market-command-panel .market-order-grid { min-width: 0; }
+.market-command-panel .market-order-quantity { min-width: 0; }
+.market-command-panel .market-order-quantity > div { min-width: 0; }
+.market-command-panel .market-order-quantity > div:first-child { flex-wrap: wrap; gap: 4px 8px; }
+.market-command-panel .market-order-quantity button { min-width: 0; min-height: 36px; }
+.market-command-panel .market-order-quantity > div:nth-child(2) > button { min-width: 44px; min-height: 44px; }
+.market-command-panel .market-order-actions > button {
+  min-width: 0;
+  height: auto;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 지출(매입): 차분한 금색 채움 / 수입(판매): 옅은 숲색 + 2px 녹색 윤곽. index.css 프레임보다 높은 특정성. */
+.market-command-panel .market-order-actions > .market-order-buy {
+  background: #c6ae80;
+  border: 1px solid #8b7756;
+  color: #10222a;
+  box-shadow: none;
+}
+.market-command-panel .market-order-actions > .market-order-buy:hover:not(:disabled) { background: #d4bd8f; }
+.market-command-panel .market-order-actions > .market-order-sell {
+  background: #1d3a2d;
+  border: 2px solid #7fbf8c;
+  color: #e6f0e2;
+  box-shadow: none;
+}
+.market-command-panel .market-order-actions > .market-order-sell:hover:not(:disabled) { background: #26493a; }
+.market-command-panel .market-order-actions > button:disabled {
+  background: #2a3236;
+  border-color: #4a5458;
+  color: #8b9599;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.market-command-panel .market-order-actions > button:focus-visible { outline: 2px solid #efe6cf; outline-offset: 2px; }
+
+@media (max-width: 900px) {
+  .market-command-panel .market-order-grid { grid-template-columns: minmax(0, 1fr); }
+  .market-command-panel .market-order-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+  }
+  .market-command-panel .market-order-actions > button { min-height: 132px; }
+}

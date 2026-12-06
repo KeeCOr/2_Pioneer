@@ -1,0 +1,87 @@
+{
+  "observedAt": "2026-11-06",
+  "project": "Pioneer",
+  "version": "1.8.10",
+  "implementation": "Local Claude Code; references, original generated harbor atlas and independent verification by Codex",
+  "references": [
+    "https://news.ubisoft.com/en-gb/article/6xDLQxuay1FASfTGQyquJl",
+    "https://www.hetscheepvaartmuseum.com/whats-on/exhibitions/charting-the-sea"
+  ],
+  "changes": [
+    "Six regional painterly harbor vistas in port price and market headers",
+    "Scoped petrol/ivory/brass palette and readable secondary labels",
+    "Route estimate before chart, native modal background isolation, Escape and market opener focus return",
+    "Distinct zoom/follow/pause controls with Korean accessible names",
+    "Narrow market order grid: full-width quantity above two order actions; filled purchase versus outlined sale",
+    "Flat series centered, initial price-history collection state stated"
+  ],
+  "checks": {
+    "unitTests": {
+      "passed": 61,
+      "failed": 0
+    },
+    "webBuild": "pass",
+    "packaging": "pass",
+    "gitDiffCheck": "pass",
+    "browserWidths": [
+      1440,
+      800,
+      390
+    ],
+    "realBrowserFlow": [
+      "Marco action advances0→1/7; new overlay preserved",
+      "Port quote and destination action within first800×650 view;390×844 layout inspected",
+      "Port/market native dialog; Escape closes; market opener regains focus",
+      "Sale0→85gold,cargo8→7 in first QA; post-fix sale0→30gold and subsequent sell/buy changes verified",
+      "Actual route confirmation→sailing→follow toggle→natural arrival Bristol→sell all799gold,cargo8→0,quest4/7; no test-clock jump",
+      "Explicit save→reload→continue restored1/7; separate earlier sailing autosave restored2/7",
+      "Post-trade quantity/action rectangles disjoint at390 and800; document width equals viewport",
+      "Observed browser page errors0"
+    ],
+    "nativePortable": "Final Pioneer.exe directly launched in isolated user-data profile; Marco overlay,800px map and market header visually inspected; market clicked through Windows UI Automation",
+    "archive": "Running final portable app.asar equals stage; dist17 files + electron/main.cjs (18 files total) byte-identical to stage archive",
+    "newCodeDesignDetector": "New modules/CSS initial detector returned no findings. Whole App includes inherited style warnings; not a full accessibility certification"
+  },
+  "release": {
+    "projectId": "Pioneer",
+    "version": "1.8.10",
+    "preview": false,
+    "sha256": "bd41e8b949429fb8e053a95d650f41ae19222d59d005ee3f4e8cafaae1200fb6",
+    "artifact": "D:\\CodexOutputs\\Pioneer\\Pioneer.exe",
+    "deliveredAt": "2026-11-05T15:13:19.642Z"
+  },
+  "limits": [
+    "Long random market/fleet operation, all29ports and full7/7 tutorial not revalidated in this pass",
+    "Six region cells visually reviewed as atlas; actual runtime harbor views chiefly Europe, not all named ports",
+    "Generated regional atmosphere is not a historically certified reconstruction",
+    "Native capture guard stopped one additional occluded capture; no foreign screenshot saved. Prior successful native inspection retained; archive verified separately",
+    "Registry and handoff PowerShell validators blocked by unsigned-script policy; execution policy unchanged; existing source identity checked directly",
+    "Existing unrelated dirty files and assets preserved; no push/publish; user actual save data not edited"
+  ],
+  "cleanup": {
+    "browserAndDevServer": "Owned sessions closed; port5572 no longer listening",
+    "temporaryFiles": "Removal of own work/pioneer-*.png and isolated native QA profile rejected by automatic approval review: blocked by policy. No alternate deletion attempted. Files remain under task work, not outputs."
+  },
+  "selfEvaluation": {
+    "accuracy": {
+      "score": 4,
+      "evidence": "61 tests, actual trade/route/native archive verified; all29ports and long random operation excluded"
+    },
+    "completeness": {
+      "score": 4,
+      "evidence": "References, art, code, EXE and representative QA complete; temporary cleanup denied"
+    },
+    "clarity": {
+      "score": 4,
+      "evidence": "Role-specific controls and visible route quote; prior document pending notes explicitly historical"
+    },
+    "actionability": {
+      "score": 4,
+      "evidence": "Single final Pioneer.exe1.8.10 available; subjective art preference awaits user feedback"
+    },
+    "conciseness": {
+      "score": 4,
+      "evidence": "Compact final report; retained canonical history is longer"
+    }
+  }
+}

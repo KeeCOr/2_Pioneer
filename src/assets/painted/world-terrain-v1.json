@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-06",
+  "generator": "built-in image_gen.imagegen",
+  "reference": "src/assets/map/world-landmasses.png",
+  "output": "src/assets/painted/world-terrain-v1.png",
+  "width": 1672,
+  "height": 941,
+  "sha256": "73bbdc250c14619669a60d2353f8b9a270988fa9e23f0fdb1c8bcbdd25ad882d",
+  "prompt": "Edit this game world map into a beautiful hand-painted terrain atlas. KEEP EXACT SAME PROJECTION, CONTINENT SILHOUETTES, COASTLINES, ISLAND POSITIONS, CROP AND ALIGNMENT AS INPUT. Landscape 16:9 world map, Americas left, Europe/Africa middle, Asia right, Australia lower right, same boundaries. Transparent ocean, land-only cutout. Replace every brown circular repeating pattern with attractive gouache/oil miniature landscape terrain. Muted sage/olive green temperate plains and dense forest clusters, warm golden Sahara/Arabian/Gobi/Australian deserts with subtle dune ridges, lush emerald Amazon/Congo/SE Asia, snowy pale northern lands and Greenland, painterly Rockies/Andes/Alps/Himalaya relief with warm gray shadows and cream snowcaps. Fine tiny rivers only within land. Natural coherent biome transitions, broad readable geographic forms from afar, detailed painterly brushwork close up. Thin warm sand-colored coast rim, no thick metallic outlines. Light from upper left. Preserve the old painted nautical trade game aesthetic, rich but restrained earthy colors against blue seas. No text, no labels, no cities, no ports, no ships, no grid, no frame, no repeating ornaments, no hex tiles. Do not move, invent, expand or delete coastlines. Output highest available resolution ideally 3072x1728 or higher, exactly landscape ratio matching reference. Transparent outside continents.",
+  "consumers": [
+    "src/App.jsx MapSeaCanvas",
+    "src/landTerrain.js getLandTerrainSurface"
+  ],
+  "geometry": "Original land mask alpha preserved exactly; generated RGB only, source-atop. Sea/wake/navigation keep original mask.",
+  "references": [
+    {
+      "appid": 597180,
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/597180/ss_ce4d028d09bb38a9cd25601ce80ebb0d19a7f227.1920x1080.jpg?t=1793270361"
+    },
+    {
+      "appid": 289070,
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/289070/ss_7f598198526afc260d939a98af4d76d95f5349e4.1920x1080.jpg?t=1792718069"
+    }
+  ],
+  "adopt": "Old World: natural terrain color transitions, forests and sand shoreline; Civilization VI: clear mountain silhouettes and biome contrast.",
+  "avoid": "No hex grid, city/strategy mechanics, UI density or copied commercial pixels.",
+  "differentiate": "Top-down full-world merchant sailing map with existing painterly ships and port controls; terrain only, no new inland actions.",
+  "verification": {
+    "maskPixels": 1573352,
+    "maxAlphaDelta": 0,
+    "seaLeakPixels": 0,
+    "cacheReused": true
+  },
+  "limits": "New artwork same1672x941. Not high-resolution tiles or geographic survey data. Extreme zoom remains raster-limited."
+}

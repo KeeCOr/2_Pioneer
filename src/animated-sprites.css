@@ -1,0 +1,19 @@
+.painted-sprite { display:inline-block; flex-shrink:0; background-repeat:no-repeat; background-position-x:0%; }
+.sailing-sprite { background-size:400% 1100%; }
+.sailing-sprite[data-moving="true"] { animation:sailing-frames 1.1s step-end infinite; }
+.crew-sprite { background-size:400% 300%; width:42px; height:42px; animation:crew-blink 5.6s step-end infinite; }
+.crew-sprite[data-speaking="true"] { animation:crew-speaking .6s step-end infinite; }
+.crew-card-portrait { float:left; margin-right:8px; border-radius:5px; background-color:#153a40; }
+.marco-coach .marco-coach-illustration.crew-sprite { width:100%; height:auto; aspect-ratio:1; min-height:0; background-size:400% 300%; }
+.arrival-marco .arrival-marco-sprite { width:32px; height:32px; }
+.pioneer-game[data-sprites-paused="true"] .painted-sprite { animation-play-state:paused!important; }
+.pioneer-game .ship-at-sea { animation:none; }
+@keyframes sailing-frames { 0%,100%{background-position-x:0%} 25%{background-position-x:33.333333%} 50%{background-position-x:66.666667%} 75%{background-position-x:100%} }
+@keyframes crew-speaking { 0%,100%{background-position-x:0%} 20%{background-position-x:33.333333%} 45%{background-position-x:66.666667%} 65%{background-position-x:33.333333%} 85%{background-position-x:0%} }
+@keyframes crew-blink { 0%,91%,97%,100%{background-position-x:0%} 93%{background-position-x:100%} }
+@media(prefers-reduced-motion:reduce){ .painted-sprite { animation:none!important; background-position-x:0%!important; } }
+@media(max-width:650px){ .marco-coach .marco-coach-illustration.crew-sprite { min-height:74px; height:74px; } }
+
+.sprites-hidden .painted-sprite { animation-play-state:paused!important; }
+
+.crew-overview-portrait { width:32px; height:32px; vertical-align:middle; margin-right:6px; }

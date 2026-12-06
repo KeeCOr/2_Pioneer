@@ -14,6 +14,198 @@ body {
   color: #e4d5c9;
 }
 
+.ship-gallery-backdrop { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: 12px; background: #06151bd9; }
+.ship-gallery { width: min(860px, 100%); max-height: 92vh; overflow-y: auto; color: #e5e4d6; background: #1b3037; border: 1px solid #a69673; border-radius: 4px; box-shadow: 0 14px 44px #020c10aa; }
+.ship-gallery-heading { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #1b3037; border-bottom: 1px solid #526260; }
+.ship-gallery-heading h2 { font: 700 20px Georgia, 'Noto Serif KR', serif; color: #e3cda2; }
+.ship-gallery-heading button { min-height: 36px; padding: 4px 10px; }
+.ship-gallery-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 20px; border-bottom: 1px solid #526260; font-size: 12px; }
+.ship-gallery-tabs > button { min-height: 36px; padding: 6px 12px; border-bottom: 2px solid transparent; }
+.ship-gallery-tabs > button[aria-pressed='true'] { color: #f1d5a4; border-bottom-color: #c6ae80; }
+.ship-gallery-tabs > span { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.ship-gallery .currency-pill { background: transparent; border: 0; box-shadow: none; padding: 2px 4px; min-height: 24px; }
+.ship-gallery .currency-mark { width: 20px; height: 20px; }
+.ship-gallery-layout { display: grid; grid-template-columns: minmax(0, 1fr) 230px; }
+.ship-gallery-detail { min-width: 0; padding: 0 20px 20px; }
+.ship-showcase { display: flex; justify-content: center; align-items: center; min-height: 260px; margin: 0 -20px 14px; background: #153d48 url('./assets/painted/ocean-material-v2.webp') center / cover; }
+.gallery-ship-art { width: min(300px, 100%); height: auto; aspect-ratio: 1; filter: drop-shadow(0 10px 8px #07191b88); animation: ship-portrait-focus 320ms ease-out; }
+.ship-gallery-detail h3 { font: 700 22px Georgia, 'Noto Serif KR', serif; color: #e8d5b1; }
+.ship-gallery-description, .ship-gallery-status { color: #c5d3ca; font-size: 12px; line-height: 1.6; margin-top: 6px; }
+.ship-comparison { margin-block: 14px; font-size: 12px; }
+.ship-comparison > p, .ship-comparison small { color: #bfcdc4; font-size: 11px; }
+.ship-comparison > div { display: grid; grid-template-columns: 1fr 60px 60px; gap: 10px; padding-block: 9px; border-bottom: 1px solid #425957; }
+.ship-comparison strong, .ship-comparison > div > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.ship-comparison .gain { color: #a8ddc0; }
+.ship-comparison .loss { color: #efbdac; }
+.ship-comparison small { display: block; margin-top: 8px; }
+.gallery-confirm { min-height: 40px; padding: 8px 18px; background: #c6ae80; color: #202a29; font-size: 13px; font-weight: 700; border-radius: 2px; }
+.gallery-confirm:disabled { opacity: .5; cursor: not-allowed; }
+.ship-purchase > div { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.ship-purchase p { font-size: 11px; color: #cccec0; line-height: 1.5; margin-block: 8px; }
+.ship-gallery-list { padding: 16px 12px; background: #172b32; min-width: 0; }
+.ship-gallery-list > p { font-size: 11px; color: #becbc0; margin-bottom: 10px; }
+.ship-gallery-list > button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px; min-height: 70px; text-align: left; border: 1px solid transparent; }
+.ship-gallery-list > button[aria-pressed='true'] { border-color: #a69673; background: #304541; }
+.gallery-list-art { width: 52px; height: 52px; }
+.ship-gallery-list strong { display: block; font-size: 13px; }
+.ship-gallery-list small { display: block; color: #becbc0; font-size: 11px; line-height: 1.5; }
+.ship-gallery-empty { padding: 32px 20px; font-size: 13px; }
+.harbor-arrival { position: relative; display: flex; gap: 12px; padding: 12px; color: #eadfc4; background: #213b40; border: 1px solid #9c916f; animation: harbor-entrance 400ms ease-out; }
+.harbor-arrival.is-inline { flex: 0 0 auto; margin: 8px 12px; }
+.harbor-arrival.is-floating { position: fixed; bottom: 44px; left: 16px; width: min(460px, calc(100vw - 32px)); z-index: 44; box-shadow: 0 8px 24px #07171a99; }
+.harbor-arrival-art { flex: 0 0 108px; display: grid; place-items: center; background: #153d48 url('./assets/painted/ocean-material-v2.webp') center / cover; }
+.arrival-port-art { width: 108px; height: 108px; }
+.harbor-arrival-copy { flex: 1; min-width: 0; padding-right: 24px; }
+.harbor-arrival-copy > strong { font: 700 18px Georgia, 'Noto Serif KR', serif; }
+.harbor-arrival-copy > p { color: #cbd5c7; font-size: 11px; margin-top: 4px; }
+.arrival-marco { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.arrival-marco img { flex-shrink: 0; object-fit: contain; }
+.arrival-marco p { font-size: 12px; line-height: 1.5; color: #e2dfc9; }
+.harbor-arrival-copy > button { margin-top: 8px; text-decoration: underline; text-underline-offset: 4px; min-height: 32px; font-size: 12px; }
+.arrival-dismiss { position: absolute; right: 6px; top: 4px; min-height: 32px; padding: 4px; font-size: 11px; }
+@keyframes ship-portrait-focus { from { opacity: .5; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes harbor-entrance { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 620px) {
+  .ship-gallery-layout { grid-template-columns: minmax(0, 1fr); }
+  .ship-showcase { min-height: 180px; }
+  .gallery-ship-art { width: 200px; }
+  .ship-gallery-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ship-gallery-list > p { flex-basis: 100%; }
+  .ship-gallery-list > button { width: calc(50% - 3px); }
+  .harbor-arrival-art { flex-basis: 64px; }
+  .arrival-port-art { width: 64px; height: 64px; }
+  .harbor-arrival { gap: 8px; padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .gallery-ship-art, .harbor-arrival { animation: none; } }
+
+/* Navigation stays outside the chart; supporting panels open over it on small windows. */
+.pioneer-topbar.voyage-topbar { position: relative; z-index: 46; display: grid; grid-template-columns: 104px auto 1fr auto; align-items: center; gap: 12px; min-height: 52px; padding: 6px 12px; background: #172b34; border-bottom: 1px solid #697561; }
+.voyage-brand { width: 104px; height: auto; }
+.voyage-funds, .voyage-tools, .voyage-clocks { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.voyage-funds .currency-pill { min-height: 32px; padding: 4px 6px; gap: 4px; background: none; border: 0; box-shadow: none; }
+.voyage-funds .currency-mark { width: 20px; height: 20px; }
+.voyage-funds .currency-value { font-size: 14px; font-variant-numeric: tabular-nums; }
+.voyage-clocks { justify-content: center; gap: 16px; color: #b8c8c6; font-size: 11px; white-space: nowrap; }
+.voyage-clocks b { color: #e5d8b7; font-variant-numeric: tabular-nums; margin-left: 4px; }
+.voyage-tool { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px; font-size: 12px; color: #e3dccb; border: 1px solid #526b69; border-radius: 2px; white-space: nowrap; }
+.voyage-tool:hover, .voyage-tool[aria-expanded='true'], .voyage-tool[aria-pressed='true'] { background: #344b48; border-color: #c6ae80; }
+.voyage-save { color: #f0d597; }
+.captain-ledger { position: absolute; right: 12px; top: calc(100% + 4px); width: min(360px, calc(100vw - 24px)); max-height: min(560px, 78vh); overflow-y: auto; padding: 12px; color: #e3dccb; background: #1a3037; border: 1px solid #8e9276; box-shadow: 0 8px 24px #06141a99; font-size: 12px; }
+.ledger-heading, .ledger-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ledger-heading { color: #e4cfa3; margin-bottom: 8px; }
+.ledger-heading button, .fleet-panel-heading button { min-height: 32px; padding: 4px 8px; color: #cdd7cf; }
+.ledger-section { padding: 10px 0; border-bottom: 1px solid #415858; }
+.ledger-section p, .ledger-save-status { color: #b6c5c1; font-size: 11px; margin-top: 6px; }
+.ledger-section progress { display: block; width: 100%; height: 4px; accent-color: #c6ae80; margin-top: 8px; }
+.ledger-line button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; text-decoration: underline; text-underline-offset: 3px; }
+.ledger-links { display: flex; flex-direction: column; padding-top: 6px; }
+.ledger-links button { display: flex; align-items: center; gap: 8px; min-height: 40px; text-align: left; }
+.ledger-links button b { margin-left: auto; font-weight: 500; color: #e5d8b7; }
+.pioneer-play-layout { position: relative; }
+.pioneer-map-column { position: relative; }
+.pioneer-fleet-column { width: 320px; min-width: 320px; max-width: 320px; }
+.pioneer-fleet-column[hidden] { display: none; }
+.fleet-panel-heading { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; color: #d8c599; font-size: 12px; }
+.beginner-logbook.beginner-compact { position: relative; z-index: 44; max-height: none; overflow: visible; border-left-width: 1px; margin-bottom: 4px; padding: 4px 8px; font-size: 12px; flex-shrink: 0; }
+.beginner-compact-row { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.beginner-compact .navigator-portrait { width: 32px; height: 32px; flex-basis: 32px; }
+.beginner-compact-copy { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.beginner-compact-copy .npc-speaker { white-space: nowrap; font-size: 11px; }
+.beginner-compact-copy p { color: #e0e5db; line-height: 1.45; }
+.beginner-count { color: #c5b995; font-size: 11px; font-variant-numeric: tabular-nums; }
+.beginner-compact .beginner-action { padding: 4px 10px; flex-shrink: 0; font-size: 11px; }
+.beginner-toggle { min-height: 32px; padding: 4px 6px; color: #b9c9c3; font-size: 11px; white-space: nowrap; }
+.beginner-compact .beginner-details summary { min-height: 32px; padding: 4px; font-size: 11px; white-space: nowrap; }
+.beginner-help-popover { position: absolute; left: 0; top: calc(100% + 4px); width: min(560px, 100%); max-height: min(460px, 65vh); overflow-y: auto; padding: 14px; background: #1c3136; border: 1px solid #8e9276; box-shadow: 0 8px 24px #06141a99; color: #e0e5db; line-height: 1.6; }
+.beginner-help-popover p { margin-top: 8px; }
+.beginner-port-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
+.voyage-map-toolbar { min-height: 28px; }
+.voyage-map-toolbar button { min-width: 30px; min-height: 28px; }
+.selected-vessel-strip { min-height: 42px; padding: 4px 8px; margin-bottom: 4px; }
+.selected-vessel-name { text-align: left; max-width: 200px; flex: 0 1 200px; }
+.selected-vessel-name > div { min-width: 0; }
+.selected-vessel-strip .w-20 { display: none; }
+.selected-vessel-cargo > span { height: 28px; }
+.voyage-footer { position: relative; display: flex; align-items: center; gap: 10px; flex: 0 0 auto; min-height: 30px; color: #c4d0c6; font-size: 11px; }
+.voyage-footer > button { flex-shrink: 0; min-height: 30px; padding: 2px 6px; color: #e2cf9e; }
+.voyage-latest-message { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.voyage-log-popover { position: absolute; z-index: 45; left: 0; right: 0; bottom: calc(100% + 4px); max-height: min(240px, 45vh); overflow-y: auto; padding: 12px; background: #1a3037; border: 1px solid #8e9276; box-shadow: 0 -6px 20px #06141a88; }
+.voyage-log-popover p { color: #b9c9c3; font-size: 12px; line-height: 1.6; padding-block: 2px; }
+.voyage-log-popover p.latest { color: #eed7a7; }
+
+@media (max-width: 650px) {
+  .pioneer-topbar.voyage-topbar { grid-template-columns: 84px minmax(0, 1fr); gap: 4px 8px; min-height: 0; padding: 4px 8px; }
+  .voyage-brand { width: 84px; }
+  .voyage-funds { justify-content: flex-end; }
+  .voyage-clocks { display: none; }
+  .voyage-tools { grid-column: 1 / -1; justify-content: space-between; gap: 4px; }
+  .voyage-tool { padding-inline: 8px; min-height: 32px; }
+  .beginner-compact-row { flex-wrap: wrap; gap: 2px 6px; }
+  .beginner-compact-copy { flex-basis: calc(100% - 44px); gap: 0 6px; }
+  .beginner-compact-copy p { flex-basis: 100%; font-size: 11px; }
+  .beginner-compact .beginner-action { margin-left: 38px; min-height: 28px; }
+  .beginner-compact .beginner-details { margin-left: auto; }
+  .voyage-map-toolbar > span { font-size: 12px; }
+  .voyage-map-toolbar > span > span { display: none; }
+  .selected-vessel-name { flex: 1; }
+  .selected-vessel-cargo { display: none; }
+  .selected-vessel-strip { gap: 6px; }
+  .selected-vessel-strip .market-open-command { padding-inline: 8px; }
+}
+
+.pioneer-game { background: #172b34; }
+
+.painted-nautical-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  user-select: none;
+}
+
+.market-open-command,
+.map-command-button {
+  background: #334a4b;
+  color: #f0e6d0;
+  border: 1px solid #6e8077;
+  border-radius: 2px;
+  min-height: 36px;
+}
+.market-open-command:hover,
+.map-command-button:hover { background: #445d59; }
+.map-command-button[aria-pressed='true'] { background: #c6ae80; color: #202622; border-color: #c6ae80; }
+
+.port-chart-marker img {
+  width: 24px;
+  height: 24px;
+  filter: saturate(0.55) sepia(0.22) drop-shadow(0 2px 2px #081a24);
+}
+.port-chart-marker:hover img { filter: saturate(0.8) brightness(1.25) drop-shadow(0 2px 2px #081a24); }
+.port-chart-marker.is-learning-target::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  width: 18px;
+  border-bottom: 2px solid #d3bd91;
+}
+.ship-chart-selection {
+  position: absolute;
+  inset: -3px;
+  border-bottom: 3px solid #d3bd91;
+  pointer-events: none;
+}
+.fleet-vessel-card {
+  background: #243943 url('./assets/painted/chart-table-panel-v1.webp') center / 100% 100% no-repeat;
+  color: #d5dcd8;
+  border-left: 3px solid transparent;
+  border-radius: 2px;
+}
+.fleet-vessel-card:hover { background-color: #304952; }
+.fleet-vessel-card.is-selected { background-color: #364641; border-left-color: #c6ae80; color: #f0e6d0; }
+.pioneer-game button:focus-visible { outline: 2px solid #e9d7ad; outline-offset: 3px; }
+
 /* Animation definitions */
 @keyframes fadeInUp {
   from {
@@ -85,11 +277,7 @@ body {
 }
 
 .ocean-map {
-  background:
-    radial-gradient(ellipse at 18% 18%, rgba(96, 205, 244, 0.48), transparent 32%),
-    radial-gradient(ellipse at 80% 40%, rgba(42, 171, 214, 0.38), transparent 40%),
-    radial-gradient(ellipse at 48% 76%, rgba(2, 105, 174, 0.42), transparent 48%),
-    linear-gradient(180deg, #197db3 0%, #0b5f99 36%, #06406f 68%, #032543 100%);
+  background: #254b5a;
 }
 
 .ocean-map::before {
@@ -104,7 +292,7 @@ body {
     radial-gradient(circle at 52% 42%, rgba(248, 201, 106, 0.07), transparent 45%);
   background-size: 46px 18px, 180px 78px, 136px 104px, 100% 100%;
   mix-blend-mode: screen;
-  opacity: 0.82;
+  opacity: 0.3;
 }
 
 .ocean-map::after {
@@ -184,6 +372,10 @@ body {
 }
 
 .ship-map-label {
+  width: max-content;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   position: absolute;
   left: 50%;
   top: 44px;
@@ -270,18 +462,88 @@ body {
 }
 
 .game-panel-frame {
-  background-image: linear-gradient(180deg, rgba(17, 39, 62, 0.98), rgba(5, 14, 26, 0.98));
-  border-color: rgba(248, 201, 106, 0.26) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 12px 28px rgba(0, 0, 0, 0.32);
+  background: #1b2b30 url('./assets/painted/chart-table-panel-v1.webp') center / 100% 100% no-repeat;
+  border-color: rgba(198, 174, 128, 0.25) !important;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(230, 218, 187, 0.05);
 }
 
+.beginner-logbook {
+  background: #202622 url('./assets/painted/chart-table-panel-v1.webp') center / 100% 100% no-repeat;
+  border-left: 3px solid #b79862;
+  border-radius: 2px;
+  max-height: 34vh;
+  overflow-y: auto;
+  color: #e5dfcf;
+}
+
+.beginner-logbook strong {
+  color: #d3bd91;
+  font-family: Georgia, 'Noto Serif KR', serif;
+  letter-spacing: 0.035em;
+}
+
+.beginner-port-link {
+  color: #d2dcd5;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 36px;
+}
+
+.beginner-action {
+  background: #c6ae80;
+  color: #202622;
+  border-radius: 2px;
+  min-height: 36px;
+}
+
+.beginner-action:hover { background: #dcc79d; }
+.beginner-logbook button:focus-visible { outline: 2px solid #f2e3bc; outline-offset: 3px; }
+
+.beginner-details summary {
+  width: fit-content;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: #c6c8bc;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.npc-dialogue { display: flex; align-items: center; gap: 8px; }
+.navigator-portrait { flex: 0 0 48px; width: 48px; height: 48px; object-fit: contain; }
+.npc-speaker { font-weight: 700; color: #d3bd91; line-height: 1.5; }
+.beginner-details summary:focus-visible { outline: 2px solid #f2e3bc; outline-offset: 2px; }
+.beginner-context-hint {
+  margin: 6px 12px;
+  padding-left: 8px;
+  border-left: 2px solid #b79862;
+  color: #e7d8b5;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .pioneer-topbar { flex-direction: column; align-items: stretch; gap: 6px; padding-inline: 8px; }
+  .pioneer-topbar .nautical-hud { max-width: 100%; width: 100%; margin-left: 0; justify-content: flex-start; }
+}
+
+.trade-practice {
+  background: #182b2de8;
+  border-left: 2px solid #c6ae80;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.trade-practice button:focus-visible,
+.trade-practice textarea:focus-visible { outline: 2px solid #f2e3bc; outline-offset: 2px; }
+
+
+
 .game-modal-frame {
+  word-break: keep-all;
   background-image:
-    url('./assets/frames/modal-nautical.png'),
-    linear-gradient(180deg, rgba(12, 28, 45, 0.99), rgba(4, 12, 23, 0.99));
-  background-size: 100% 100%, auto;
+    url('./assets/painted/chart-table-panel-v1.webp');
+  background-size: 100% 100%;
   background-repeat: no-repeat;
   border-color: rgba(248, 201, 106, 0.32) !important;
   box-shadow:
@@ -290,13 +552,13 @@ body {
 }
 
 .game-button-gold-frame {
-  background-image: linear-gradient(180deg, #f8d989, #d4a574 58%, #9b6a35);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 8px 16px rgba(0,0,0,0.22);
+  background: #c6ae80;
+  box-shadow: inset 0 -2px 0 #8b7756;
 }
 
 .game-button-ocean-frame {
-  background-image: linear-gradient(180deg, #2879ad, #16395b 58%, #071827);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 8px 16px rgba(0,0,0,0.22);
+  background: #344b52;
+  box-shadow: inset 0 -2px 0 #1a2d33;
 }
 
 .inventory-slot-frame {
@@ -308,19 +570,27 @@ body {
 }
 
 .nautical-hud {
-  background:
-    linear-gradient(180deg, rgba(10, 25, 42, 0.96), rgba(3, 10, 18, 0.98));
-  border-color: rgba(248, 201, 106, 0.38) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 8px 18px rgba(0, 0, 0, 0.24);
+  background: #18282e url('./assets/painted/chart-table-panel-v1.webp') center / 100% 100% no-repeat;
+  border-color: rgba(198, 174, 128, 0.24) !important;
+  border-radius: 3px;
+  box-shadow: none;
 }
 
 .market-command-panel {
-  background-image:
-    radial-gradient(ellipse at 18% 0%, rgba(56, 189, 248, 0.13), transparent 34%),
-    radial-gradient(ellipse at 82% 12%, rgba(248, 201, 106, 0.12), transparent 28%),
-    linear-gradient(180deg, rgba(10, 28, 47, 0.99), rgba(3, 10, 18, 0.99));
+  background-image: url('./assets/painted/chart-table-panel-v1.webp');
+}
+
+@media (max-width: 620px) {
+  .port-price-header > div > div:first-child { flex-wrap: wrap; }
+  .port-price-body { flex-direction: column; overflow-y: auto; }
+  .port-price-body > div { flex: none; width: 100%; min-width: 0; overflow: visible; }
+  .port-price-body > div:first-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 150px; overflow-y: auto; }
+  .market-art-header { gap: 8px; padding-inline: 12px; }
+  .market-art-header .market-region-badge { display: none; }
+  .market-command-body { flex-direction: column; overflow-y: auto; padding: 12px; }
+  .market-command-body > div { flex: none; overflow: visible; }
+  .market-command-body .market-resource-list { width: 100%; max-width: none; min-width: 0; overflow: hidden; }
+  .market-resource-list > div:last-child { max-height: 160px; }
 }
 
 .market-summary-strip {
@@ -333,9 +603,8 @@ body {
 .market-summary-chip {
   min-width: 0;
   min-height: 48px;
-  border: 1px solid rgba(248, 201, 106, 0.18);
-  border-radius: 8px;
-  background: rgba(2, 6, 23, 0.38);
+  border-left: 1px solid rgba(198, 174, 128, 0.25);
+  background: transparent;
   padding: 8px 10px;
 }
 
@@ -360,30 +629,30 @@ body {
 
 .ship-status-hero {
   border: 1px solid rgba(248, 201, 106, 0.18);
-  border-radius: 8px;
-  background:
-    radial-gradient(ellipse at 20% 10%, rgba(125, 211, 252, 0.16), transparent 34%),
-    linear-gradient(180deg, rgba(15, 42, 66, 0.92), rgba(3, 10, 18, 0.94));
+  border-radius: 3px;
+  background: #23363b;
   padding: 10px;
 }
 
+.ship-status-hero > div { flex-wrap: wrap; }
+.ship-status-hero > div > .min-w-0 { min-width: 120px; }
+.ship-status-hero .grid { display: flex; flex-wrap: wrap; }
+.ship-status-hero .ship-stat-chip { flex: 1 0 40px; padding: 4px; }
+.route-sale-preview { line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+
 .ship-status-emblem {
-  width: 58px;
-  height: 58px;
+  width: 84px;
+  height: 84px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
-  border: 1px solid rgba(248, 201, 106, 0.26);
-  background:
-    linear-gradient(180deg, rgba(248, 201, 106, 0.14), rgba(2, 6, 23, 0.62));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    border-radius: 2px;
+    background: rgba(16, 32, 33, 0.32);
 }
 
 .ship-stat-chip {
   min-width: 0;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  border-radius: 7px;
-  background: rgba(15, 23, 42, 0.6);
+  border-left: 1px solid rgba(198, 174, 128, 0.25);
+  background: transparent;
   padding: 6px 8px;
 }
 
@@ -393,7 +662,7 @@ body {
   color: rgba(203, 213, 225, 0.74);
   font-size: 10px;
   line-height: 1.1;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .ship-stat-chip b {
@@ -403,13 +672,14 @@ body {
   font-size: 12px;
   line-height: 1.2;
   margin-top: 2px;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .port-nameplate {
-  background: linear-gradient(180deg, rgba(2, 6, 23, 0.88), rgba(0, 0, 0, 0.78));
-  border: 1px solid rgba(248, 201, 106, 0.2) !important;
-  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.28);
+  background: rgba(18, 37, 44, 0.9);
+  border: 0 !important;
+  border-radius: 1px;
+  box-shadow: none;
 }
 
 .currency-pill {
@@ -420,10 +690,10 @@ body {
   max-width: 100%;
   min-height: 2.25rem;
   padding: 0.35rem 0.65rem;
-  border-radius: 0.5rem;
-  border: 1px solid rgba(248, 201, 106, 0.42);
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(6, 12, 22, 0.96));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 18px rgba(0, 0, 0, 0.22);
+  border-radius: 2px;
+  border-bottom: 1px solid rgba(198, 174, 128, 0.35);
+  background: #203238;
+  box-shadow: none;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -447,22 +717,24 @@ body {
 
 .fleet-trade-flow {
   border: 1px solid rgba(248, 201, 106, 0.2);
-  border-radius: 8px;
-  background: linear-gradient(180deg, rgba(15, 42, 66, 0.86), rgba(3, 10, 18, 0.94));
+  border-radius: 3px;
+  background: #1b2d33;
   padding: 8px;
 }
 
 .fleet-trade-steps {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 
 .fleet-trade-step {
+  flex: 1 0 60px;
+  white-space: nowrap;
   min-height: 34px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 7px;
-  background: rgba(15, 23, 42, 0.62);
+  border-bottom: 2px solid rgba(148, 163, 184, 0.2);
+  border-radius: 0;
+  background: transparent;
   color: rgba(203, 213, 225, 0.78);
   display: inline-flex;
   align-items: center;
@@ -515,7 +787,7 @@ body {
 
 .fleet-trade-result-cue {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 5px;
   margin-top: 6px;
   padding-top: 6px;
@@ -608,3 +880,80 @@ body {
   }
 }
 
+
+/* Optional Marco conversations stay over the live map. */
+.beginner-help-popover strong { display: block; color: #e6cf9e; }
+.marco-questions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.marco-questions button { min-height: 36px; padding: 6px 10px; border: 1px solid #73847b; border-radius: 3px; text-align: left; font-size: 12px; }
+.marco-questions button[aria-pressed="true"] { background: #394e49; border-color: #dfc18c; color: #f2dfb8; }
+.marco-answer { padding: 10px; border-left: 2px solid #bda574; background: #11262b; }
+.marco-dialogue-close { min-height: 36px; margin-top: 12px; padding: 6px 12px; border-bottom: 1px solid #8e9276; color: #dfd5b8; }
+
+/* Map labels reserve their text width instead of shrinking to the marker. */
+.ocean-map .port-nameplate,
+.ocean-map .port-sale-hint { width: max-content; white-space: nowrap; overflow-wrap: normal; }
+
+/* Marco speaks over the live play screen, using the browser's modal top layer. */
+.marco-modal { margin: auto; width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; overflow-y: auto; color: #e4e7db; background: #1c3136; border: 1px solid #b29b72; border-radius: 5px; box-shadow: 0 18px 70px #020b10; }
+.marco-modal::backdrop { background: #03131bd9; }
+.marco-modal-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #60706a; color: #e6cf9e; font-weight: 700; }
+.marco-modal button { min-height: 40px; padding: 8px 12px; }
+.marco-modal-body { display: flex; align-items: flex-start; gap: 22px; padding: 24px; }
+.marco-modal-portrait { width: 140px; height: 140px; object-fit: contain; flex-shrink: 0; }
+.marco-modal-copy { min-width: 0; font-size: 14px; line-height: 1.8; }
+.marco-modal-copy h2 { color: #ebd3a5; font: 700 22px Georgia, serif; margin-bottom: 12px; }
+.marco-modal-actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 24px; border-top: 1px solid #60706a; }
+.marco-modal-primary { color: #172c30; background: #dec08d; border: 1px solid #f0d6aa; font-weight: 700; margin-right: auto; }
+.marco-modal button:focus-visible { outline: 2px solid #f2dfb8; outline-offset: 2px; }
+@media (max-width: 620px) { .marco-modal-body { display: block; padding: 16px; } .marco-modal-portrait { width: 80px; height: 80px; margin-bottom: 12px; } .marco-modal-heading { padding: 10px 16px; } .marco-modal-actions { padding: 12px 16px; } }
+
+/* Persistent fleet and in-game commands: the map and fleet never cover one another. */
+.pioneer-topbar.voyage-topbar { grid-template-columns: 104px auto 1fr; gap: 8px 12px; }
+.voyage-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.voyage-clocks { justify-content: flex-end; }
+.voyage-tool { min-height: 36px; padding: 5px 12px; }
+.voyage-tool:disabled { opacity: .55; cursor: not-allowed; border-style: dashed; }
+.voyage-market { background: #d8b881; border-color: #e4c995; color: #172b34; font-weight: 700; }
+.voyage-market:hover { background: #e4c995; color: #172b34; }
+.pioneer-fleet-column { width: 304px; min-width: 304px; max-width: 304px; position: static; padding-left: 8px; border-left: 1px solid #516761; }
+.marco-current-target { outline: 2px solid #d4b27a; outline-offset: -2px; }
+.marco-sequential { width: min(640px, calc(100vw - 32px)); }
+.marco-sequential .marco-modal-body { gap: 18px; align-items: center; }
+.marco-sequential .marco-modal-portrait { width: 100px; height: 120px; }
+.marco-sequential .marco-modal-copy { flex: 1; }
+.marco-sequential .marco-modal-copy h2 { font-size: 17px; margin-bottom: 10px; }
+.marco-speech { position: relative; background: #e1d5b7; border-radius: 6px; padding: 16px; color: #253c3f; font-size: 16px; line-height: 1.8; }
+.marco-speech::before { content: ''; position: absolute; right: 100%; top: 24px; border: 8px solid transparent; border-right-color: #e1d5b7; }
+.marco-beat-count { margin-top: 8px; text-align: right; font-size: 11px; color: #c9c6ae; }
+.marco-sequential .marco-modal-actions { gap: 6px; }
+.marco-sequential .marco-modal-actions button { font-size: 12px; }
+@media (min-width: 1250px) { .pioneer-topbar.voyage-topbar { grid-template-columns: 104px auto 1fr; } .voyage-clocks { display: none; } .voyage-tools { grid-column: auto; justify-content: flex-end; } }
+@media (min-width: 651px) and (max-width: 1050px) { .pioneer-fleet-column { width: 272px; min-width: 272px; max-width: 272px; } }
+@media (max-width: 650px) { .pioneer-topbar.voyage-topbar { grid-template-columns: 84px minmax(0, 1fr); } .voyage-tools { grid-column: 1 / -1; justify-content: flex-start; gap: 4px; } .voyage-tool { padding: 4px 8px; font-size: 11px; min-height: 32px; } .pioneer-play-layout { flex-direction: column; } .pioneer-map-column { flex: 1; min-height: 220px; } .pioneer-fleet-column { width: 100%; min-width: 0; max-width: none; flex-basis: 30vh; max-height: 30vh; min-height: 160px; padding: 6px 0 0; border-left: 0; border-top: 1px solid #516761; } .marco-sequential .marco-modal-body { display: flex; gap: 10px; padding: 16px; align-items: flex-start; } .marco-sequential .marco-modal-portrait { width: 58px; height: 72px; } .marco-speech { padding: 12px; font-size: 14px; } }
+
+/* Large original character art paired with a single spoken line. */
+.marco-character-scene { width: min(1000px, calc(100vw - 32px)); background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 4px; }
+.marco-character-scene .marco-modal-heading { margin-left: calc(34% + 24px); padding: 8px 0; border: 0; text-shadow: 0 2px 3px #06151b; }
+.marco-character-scene .marco-modal-heading > span { font-size: 17px; }
+.marco-character-scene .marco-modal-heading button { color: #eee2c7; background: #1c3136; border: 1px solid #84917b; }
+.marco-character-scene .marco-modal-body { display: grid; grid-template-columns: 34% minmax(0, 1fr); align-items: center; gap: 24px; padding: 0; }
+.marco-large-illustration { width: 100%; aspect-ratio: 1; background-size: 300% 100%; background-position: left center; background-repeat: no-repeat; align-self: end; filter: drop-shadow(0 10px 12px #06151b88); }
+.marco-character-scene .marco-modal-copy { width: 100%; }
+.marco-character-scene .marco-modal-copy h2 { color: #f1dec0; font-size: 18px; margin: 0 0 12px; text-shadow: 0 2px 3px #06151b; }
+.marco-character-scene .marco-speech { padding: 24px 28px; border-radius: 12px; font-size: 20px; line-height: 1.8; box-shadow: 0 8px 24px #06151b66; }
+.marco-character-scene .marco-speech::before { top: 50%; margin-top: -12px; border-width: 12px; }
+.marco-character-scene .marco-beat-count { color: #e4d8be; text-shadow: 0 2px 3px #06151b; }
+.marco-character-scene .marco-modal-actions { margin-left: calc(34% + 24px); margin-top: 12px; padding: 12px; background: #1c3136; border: 1px solid #697b72; border-radius: 4px; }
+.marco-character-scene .marco-modal-actions button { font-size: 13px; }
+@media (max-width: 650px) {
+  .marco-character-scene { width: calc(100vw - 24px); }
+  .marco-character-scene .marco-modal-heading { margin-left: 0; }
+  .marco-character-scene .marco-modal-body { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  .marco-character-scene .marco-large-illustration { width: 220px; max-width: 70%; align-self: center; }
+  .marco-character-scene .marco-modal-copy h2 { font-size: 16px; margin-bottom: 10px; }
+  .marco-character-scene .marco-speech { padding: 16px 18px; font-size: 16px; }
+  .marco-character-scene .marco-speech::before { top: auto; right: auto; left: 50%; bottom: 100%; margin: 0 0 0 -12px; border-color: transparent transparent #e1d5b7; }
+  .marco-character-scene .marco-modal-actions { margin-left: 0; }
+}
+
+.marco-character-scene .marco-dialogue-line { word-break: keep-all; overflow-wrap: break-word; }

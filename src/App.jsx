@@ -1,3 +1,4 @@
+import {pioneerAudio} from './pioneerAudio.js';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createDepartureState, findPortForShip } from './navigation.js';
 import { clampMapView, getDockedShipScreenOffset, relaxVisibleMapPoints, zoomMapViewAt } from './mapView.js';
@@ -5,30 +6,49 @@ import { getCargoSaleHints } from './mapHints.js';
 import { clampTradeQuantity, getBuyTotal, getSellTotal, getTradePreview } from './trade.js';
 import { getFleetTradeFlow } from './fleetTradeFlow.js';
 import { getNextUnlockProgress } from './unlockProgress.js';
-import { getPredictionConflict, orderPredictionsForDecision } from './predictionSignals.js';
-import { createDecisionEntry, reviewDecision } from './decisionReview.js';
+import { createPredictionIdGenerator, getPredictionConflict, orderPredictionsForDecision } from './predictionSignals.js';
+import { createDecisionEntry, reviewDecision, applyPredictionMarketTick, recordPredictionObservations, attachSaleReceipt, describePredictionEvidence } from './decisionReview.js';
+import { BEGINNER_QUESTS, trackBeginnerVoyage, updateBeginnerQuest, restoreBeginnerQuest, getBeginnerInfoScope } from './beginnerQuest.js';
+import { getVoyagePreview } from './voyagePreview.js';
+import { getNearestPortKey, getNewArrivals, getVoyageSoundCues } from './harborPresentation.js';
+import { createPioneerTelemetry } from './telemetry/observe.js';
+import ShipGallery from './ShipGallery.jsx';
+import HarborArrival from './HarborArrival.jsx';
+import TradePracticePanel from './TradePracticePanel.jsx';
+import HarborScene from './HarborScene.jsx';
+import HarborDialog from './HarborDialog.jsx';
+import VoyageControlIcon from './VoyageControlIcon.jsx';
+import VoyageAtmosphere from './VoyageAtmosphere.jsx';
+import { ShipSprite, CrewSprite, SpriteVisibility } from './AnimatedSprite.jsx';
+import { easeCamera, FOLLOW_ZOOM } from './voyageMotion.js';
+import './voyage-refinement.css';
+import './harbor-refinement.css';
+import BeginnerQuestCard, { BeginnerQuestHint } from './BeginnerQuestCard.jsx';
+import { advanceTradePractice } from './tradePractice.js';
 import {
   MARKET_EVENT_INTERVAL_SECONDS,
   SMALL_PRICE_INTERVAL_SECONDS,
   appendPriceHistorySnapshot,
   applyMajorMarketEvent,
   applyPlayerTradeImpact,
+  getInformationAge,
   applySmallMarketDrift,
 } from './marketPrices.js';
 import worldLandmassesUrl from './assets/map/world-landmasses.png';
-import pioneerLogoUrl from './assets/pioneer-logo.png';
+import paintedTerrainUrl from './assets/painted/world-terrain-v1.png';
+import { getLandTerrainSurface } from './landTerrain.js';
+import terrainMaterialsUrl from './assets/painted/terrain-detail-materials-v1.png';
+import terrainFeaturesUrl from './assets/painted/terrain-detail-features-v2.png';
+import { drawTerrainDetail, terrainDetailReady } from './terrainDetail.js';
+import { terrainDetailOpacity } from './terrainDetailGeometry.js';
+import PioneerLobby from './PioneerLobby.jsx';
+import { readLobbySave } from './lobbySave.js';
+import paintedAtlasUrl from './assets/painted/nautical-icons-v1.webp';
+import paintedGoodsUrl from './assets/painted/trade-goods-v1.webp';
+import paintedFleetUrl from './assets/painted/fleet-events-v1.webp';
+import paintedFleetHarborUrl from './assets/painted/fleet-harbor-v2.webp';
+import paintedOceanUrl from './assets/painted/ocean-surface-v3.webp';
 import pioneerWordmarkUrl from './assets/pioneer-wordmark.png';
-import portEuropeUrl from './assets/port-europe.png';
-import portMediterraneanUrl from './assets/port-mediterranean.png';
-import portArabianUrl from './assets/port-arabian.png';
-import portSouthAsiaUrl from './assets/port-south_asia.png';
-import portEastAsiaUrl from './assets/port-east_asia.png';
-import portLockedUrl from './assets/port-locked.png';
-import hudCrewUrl from './assets/hud-crew.png';
-import hudQuestUrl from './assets/hud-quest.png';
-import hudSaveUrl from './assets/hud-save.png';
-import hudDailyUrl from './assets/hud-daily.png';
-import hudHelpUrl from './assets/hud-help.png';
 import pioneerSubtitleUrl from './assets/pioneer-subtitle.png';
 
 const RESOURCE_ICON_FILES = import.meta.glob('./assets/icons/resources/*.png', { eager: true, query: '?url', import: 'default' });
@@ -60,16 +80,45 @@ const AssetIcon = ({ src, fallback, alt = '', className = '', imgClassName = '',
     ? <img src={src} alt={alt} draggable="false" className={`asset-icon ${className} ${imgClassName}`} />
     : <span className={`${className} ${fallbackClassName}`}>{fallback}</span>
 );
+const PaintedIcon = ({ index, alt, className = '', atlas = paintedAtlasUrl, grid = 4 }) => (
+  <span role="img" aria-label={alt} className={`painted-nautical-icon ${className}`}
+    style={{ backgroundImage: `url(${atlas})`, backgroundSize: `${grid * 100}% ${grid * 100}%`, backgroundPosition: `${(index % grid) * 100 / (grid - 1)}% ${Math.floor(index / grid) * 100 / (grid - 1)}%` }} />
+);
+const PAINTED_UI_INDEX = { 'gold-coin': 8, 'gem-blue': 9, 'anchor': 12, 'compass': 14, 'market-stall': 15 };
+const PAINTED_PORT_INDEX = { europe: 0, mediterranean: 1, arabian: 2, south_asia: 3, east_asia: 4, americas: 5 };
+const PAINTED_GOODS_INDEX = { '향신료': 0, '도자기': 1, '비단': 2, '와인': 3, '다이아몬드': 4, '해산물': 5, '면직물': 6, '쌀': 7, '양털': 8, '계피': 9 };
+const PAINTED_SUPPLY_INDEX = { 'fuel-barrel': 10, 'repair-hammer': 11, 'cargo-crate': 12 };
+const PAINTED_SHIP_INDEX = { rowboat: 0, sloop: 1, caravel: 2, brigantine: 3, galley: 4, dhow: 5, merchant: 6, fluyt: 7, junk: 8, galleon: 9, frigate: 10 };
+const PAINTED_SHIP_V2_INDEX = { rowboat: 0, caravel: 1, galleon: 2 };
+const PAINTED_EVENT_INDEX = { treasure: 11, storm: 12, pirate: 13, wreck: 14, whale: 15 };
 const ResourceIcon = ({ res, className = 'w-6 h-6', fallbackClassName = '' }) => (
-  <AssetIcon src={resourceIconUrl(res)} fallback={RESOURCES[res]?.icon || '□'} alt={res} className={className} imgClassName="resource-asset-icon" fallbackClassName={fallbackClassName} />
+  PAINTED_GOODS_INDEX[res] != null
+    ? <PaintedIcon index={PAINTED_GOODS_INDEX[res]} alt={res} className={className} atlas={paintedGoodsUrl} />
+    : <AssetIcon src={resourceIconUrl(res)} fallback={RESOURCES[res]?.icon || '□'} alt={res} className={className} imgClassName="resource-asset-icon" fallbackClassName={fallbackClassName} />
 );
 const ShipIcon = ({ type, className = 'w-7 h-7', fallbackClassName = '' }) => (
-  <AssetIcon src={shipIconUrl(type)} fallback={SHIP_TYPES[type]?.icon || '⛵'} alt={SHIP_TYPES[type]?.name || type} className={className} imgClassName="ship-asset-icon" fallbackClassName={fallbackClassName} />
+  PAINTED_SHIP_V2_INDEX[type] != null
+    ? <PaintedIcon index={PAINTED_SHIP_V2_INDEX[type]} alt={SHIP_TYPES[type]?.name || type} className={`${className} painted-fleet-v2`} atlas={paintedFleetHarborUrl} grid={2} />
+    : PAINTED_SHIP_INDEX[type] != null
+    ? <PaintedIcon index={PAINTED_SHIP_INDEX[type]} alt={SHIP_TYPES[type]?.name || type} className={className} atlas={paintedFleetUrl} />
+    : <AssetIcon src={shipIconUrl(type)} fallback={SHIP_TYPES[type]?.icon || '⛵'} alt={SHIP_TYPES[type]?.name || type} className={className} imgClassName="ship-asset-icon" fallbackClassName={fallbackClassName} />
 );
+const PortIcon = ({ portKey, region, className }) => portKey === 'lisbon'
+  ? <PaintedIcon index={3} alt="리스본 항구" className={className} atlas={paintedFleetHarborUrl} grid={2} />
+  : <PaintedIcon index={PAINTED_PORT_INDEX[region]} alt={REGION_STYLE[region].label} className={className} />;
 const UiIcon = ({ name, className = 'w-5 h-5', alt = '' }) => (
-  <AssetIcon src={uiIconUrl(name)} fallback="" alt={alt || name} className={className} imgClassName="ui-asset-icon" />
+  PAINTED_UI_INDEX[name] != null
+    ? <PaintedIcon index={PAINTED_UI_INDEX[name]} alt={alt || name} className={className} />
+    : PAINTED_SUPPLY_INDEX[name] != null
+      ? <PaintedIcon index={PAINTED_SUPPLY_INDEX[name]} alt={alt || name} className={className} atlas={paintedGoodsUrl} />
+      : <AssetIcon src={uiIconUrl(name)} fallback="" alt={alt || name} className={className} imgClassName="ui-asset-icon" />
 );
 
+const canvasImageCache = new Map();
+const cachedCanvasImage = url => {
+  if (!canvasImageCache.has(url)) { const image = new Image(); image.src = url; canvasImageCache.set(url, image); }
+  return canvasImageCache.get(url);
+};
 const scaleCanvas = (canvas, width, height) => {
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.max(1, Math.floor(width * dpr));
@@ -78,6 +127,7 @@ const scaleCanvas = (canvas, width, height) => {
   canvas.style.height = `${height}px`;
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.imageSmoothingQuality = 'high';
   return ctx;
 };
 
@@ -99,7 +149,7 @@ const PriceChartCanvas = ({ values, min, max, lineColor, fillColor, glowColor, w
     const pts = values.length > 1 ? values : [values[0] ?? min, values[0] ?? min];
     const toPoint = (v, i) => ({
       x: (i / (pts.length - 1 || 1)) * width,
-      y: height - ((v - min) / range) * (height - 8) - 4,
+      y: max === min ? height / 2 : height - ((v - min) / range) * (height - 8) - 4,
     });
     const points = pts.map(toPoint);
     const gradient = ctx.createLinearGradient(0, 0, 0, height);
@@ -142,73 +192,40 @@ const MapSeaCanvas = ({ width, height, zoom, vx, vy, ws, imageUrl, currents, sea
     const canvas = ref.current;
     if (!canvas) return;
     let alive = true;
-    const render = (img) => {
+    const img = cachedCanvasImage(imageUrl);
+    const sea = cachedCanvasImage(paintedOceanUrl);
+    const terrain = cachedCanvasImage(paintedTerrainUrl);
+    const materials = cachedCanvasImage(terrainMaterialsUrl);
+    const features = cachedCanvasImage(terrainFeaturesUrl);
+    const render = () => {
       if (!alive) return;
       const ctx = scaleCanvas(canvas, width, height);
-      const bg = ctx.createLinearGradient(0, 0, 0, height);
-      bg.addColorStop(0, '#197db3');
-      bg.addColorStop(0.42, '#0b5f99');
-      bg.addColorStop(1, '#032543');
-      ctx.fillStyle = bg;
+      ctx.fillStyle = '#12313c';
       ctx.fillRect(0, 0, width, height);
-      for (const [x, y, r, color] of [
-        [width * 0.18, height * 0.18, width * 0.28, 'rgba(121,230,255,0.24)'],
-        [width * 0.78, height * 0.52, width * 0.32, 'rgba(55,213,238,0.20)'],
-        [width * 0.48, height * 0.76, width * 0.36, 'rgba(2,105,174,0.20)'],
-      ]) {
-        const grd = ctx.createRadialGradient(x, y, 0, x, y, r);
-        grd.addColorStop(0, color);
-        grd.addColorStop(1, 'rgba(2,7,18,0)');
-        ctx.fillStyle = grd;
-        ctx.fillRect(0, 0, width, height);
+      if (sea.complete && sea.naturalWidth) ctx.drawImage(sea, 0, 0, width, height);
+      const detailAlpha=terrainDetailReady(img,terrain,materials,features)?terrainDetailOpacity(zoom):0;
+      if (img.complete && img.naturalWidth && detailAlpha<1) {
+        ctx.save();ctx.globalAlpha=.55*(1-detailAlpha);ctx.shadowColor='#45d0c6';ctx.shadowBlur=18;
+        ctx.drawImage(img,vx,vy,width*zoom,height*zoom);ctx.restore();
       }
-      ctx.globalAlpha = 0.38;
-      ctx.strokeStyle = '#e0faff';
-      ctx.lineWidth = 1.2;
-      for (let y = 15; y < height; y += 28) {
-        ctx.beginPath();
-        for (let x = -20; x < width + 30; x += 12) {
-          const yy = y + Math.sin((x + y) / 22) * 4;
-          if (x === -20) ctx.moveTo(x, yy);
-          else ctx.lineTo(x, yy);
-        }
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 0.62;
-      if (img) ctx.drawImage(img, vx, vy, width * zoom, height * zoom);
+      const land = getLandTerrainSurface(img,terrain);
+      ctx.globalAlpha = 1-detailAlpha;
+      if (img.complete && img.naturalWidth && detailAlpha<1) ctx.drawImage(land||img, vx, vy, width * zoom, height * zoom);
       ctx.globalAlpha = 1;
-      for (const pts of seaLanes) {
-        const screen = pts.map(([x, y]) => {
-          const p = ws(x, y);
-          return { x: p.sx, y: p.sy };
-        });
-        drawCanvasPath(ctx, screen);
-        ctx.setLineDash([3, 8]);
-        ctx.strokeStyle = 'rgba(255,247,214,0.16)';
-        ctx.lineWidth = 1.6;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
-      currents.forEach((pts, idx) => {
-        const screen = pts.map(([x, y]) => {
-          const p = ws(x, y);
-          return { x: p.sx, y: p.sy };
-        });
-        drawCanvasPath(ctx, screen);
-        ctx.setLineDash([18, 14]);
-        ctx.strokeStyle = idx % 2 ? 'rgba(155,234,254,0.28)' : 'rgba(248,217,137,0.22)';
-        ctx.lineWidth = idx < 2 ? 3 : 2;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-      });
+      const detail=drawTerrainDetail(ctx,{mask:img,art:terrain,materials,features,width,height,zoom,vx,vy});
+      canvas.dataset.terrainDetail=String(detail.opacity);
+      canvas.dataset.terrainFeatures=String(detail.drawn);
       ctx.setLineDash([]);
     };
-    const img = new Image();
-    img.onload = () => render(img);
-    img.onerror = () => render(null);
-    img.src = imageUrl;
-    render(null);
+    img.onload = render;
+    img.onerror = render;
+    sea.onload = render;
+    sea.onerror = render;
+    terrain.onload = render;
+    terrain.onerror = render;
+    materials.onload=render;materials.onerror=render;
+    features.onload=render;features.onerror=render;
+    render();
     return () => { alive = false; };
   }, [width, height, zoom, vx, vy, ws, imageUrl, currents, seaLanes]);
   return <canvas ref={ref} className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 0 }} aria-hidden="true" />;
@@ -267,16 +284,14 @@ const MapRouteCanvas = ({ width, height, ws, cur, routeMode, gs, ports, getPortA
       const currentIndex = Math.max(1, cur.routeIndex || 1);
       const traveled = [...route.slice(0, currentIndex), { x: cur.x, y: cur.y }];
       const traveledPoints = routeToPoints(traveled);
-      strokeRoute(traveledPoints, '#f8fdff', 11, 0.24, [10, 12]);
-      strokeRoute(traveledPoints, '#e0faff', 5, 0.55, [10, 12]);
-      strokeRoute(traveledPoints, '#f8d989', 1.8, 0.54);
+      strokeRoute(traveledPoints, '#d8e3ce', 1, 0.22);
     }
     if (cur?.isMoving) {
       const route = cur.route?.length ? cur.route : [{ x: cur.x, y: cur.y }, { x: cur.targetX, y: cur.targetY }];
       const currentIndex = Math.max(1, cur.routeIndex || 1);
       const future = [{ x: cur.x, y: cur.y }, ...route.slice(currentIndex)];
       const futurePoints = routeToPoints(future);
-      strokeRoute(futurePoints, '#ffe08a', 3, 0.88, [10, 6]);
+      strokeRoute(futurePoints, '#dfc58d', 1.5, 0.62, [5, 8]);
       if (futurePoints.length > 1) {
         const a = futurePoints[futurePoints.length - 2];
         const b = futurePoints[futurePoints.length - 1];
@@ -484,11 +499,11 @@ const PORT_SHIPS = {
 };
 
 const REGION_STYLE = {
-  europe:       { icon: '🏰', img: portEuropeUrl,       color: '#60a5fa', border: 'border-blue-400',   label: '유럽'    },
-  mediterranean:{ icon: '⛪', img: portMediterraneanUrl, color: '#a78bfa', border: 'border-purple-400', label: '지중해'  },
-  arabian:      { icon: '🕌', img: portArabianUrl,       color: '#fb923c', border: 'border-orange-400', label: '아라비아' },
-  south_asia:   { icon: '🛕', img: portSouthAsiaUrl,     color: '#34d399', border: 'border-green-400',  label: '남아시아' },
-  east_asia:    { icon: '🏯', img: portEastAsiaUrl,      color: '#f87171', border: 'border-red-400',    label: '동아시아' },
+  europe:       { icon: '🏰', color: '#60a5fa', border: 'border-blue-400',   label: '유럽'    },
+  mediterranean:{ icon: '⛪', color: '#a78bfa', border: 'border-purple-400', label: '지중해'  },
+  arabian:      { icon: '🕌', color: '#fb923c', border: 'border-orange-400', label: '아라비아' },
+  south_asia:   { icon: '🛕', color: '#34d399', border: 'border-green-400',  label: '남아시아' },
+  east_asia:    { icon: '🏯', color: '#f87171', border: 'border-red-400',    label: '동아시아' },
   americas:     { icon: '🗽', color: '#38bdf8', border: 'border-sky-400',    label: '아메리카' },
 };
 
@@ -541,19 +556,10 @@ const SPECIAL_CREW_POOL = [
   { name: '유럽 선장',    specialty: 'europe',        navBonus: 35, tradeBonus: 35, rarity: 'uncommon',  label: '💙유럽 선장'       },
 ];
 
-const INTRO_SLIDES = [
-  { title:'⛵ Pioneer', subtitle:'항해와 정보의 시대', img:'🌍',
-    body:'때는 대항해시대.\n유럽의 작은 무역항, 리스본.\n\n당신은 작은 통통배 한 척과\n양털 8개를 물려받은 초보 상인입니다.\n\n동쪽 멀리 실크로드 끝엔 황금이 넘치고\n향신료의 향기가 바람에 실려 옵니다.\n\n자, 어디로 떠나볼까요?' },
-];
 
 // ── 모듈 레벨 헬퍼 ──
-const portOf = (s) => {
-  const e = Object.entries(PORTS).find(([key, p]) => {
-    const h = portHarbor(key);
-    return Math.hypot(s.x - p.x, s.y - p.y) < 3.5 || Math.hypot(s.x - h.x, s.y - h.y) < 3.5;
-  });
-  return e ? e[0] : null;
-};
+const PORT_LOCATIONS = Object.fromEntries(Object.keys(PORTS).map(key => [key, portWithHarbor(key)]));
+const portOf = ship => getNearestPortKey(ship, PORT_LOCATIONS);
 const routeRegionOf = (s) => {
   if (s.targetX !== null && s.targetY !== null) {
     if (s.destinationX != null && s.destinationY != null) {
@@ -623,16 +629,16 @@ const calcStats = (s, crew) => {
   };
 };
 
-let _predId = 1;
-const makePrediction = (infoId, tier, portKey, portName, accuracy, magMin, magMax, turnsUntil = 1) => {
-  const resources = Object.keys(RESOURCES);
-  const portKeys  = Object.keys(PORTS);
+const predictionIds = createPredictionIdGenerator();
+const makePrediction = (infoId, tier, portKey, portName, accuracy, magMin, magMax, turnsUntil = 1, scope = null) => {
+  const resources = scope?.resources?.length ? scope.resources : Object.keys(RESOURCES);
+  const portKeys  = scope?.portKeys?.length ? scope.portKeys : Object.keys(PORTS);
   const resource  = resources[Math.floor(Math.random() * resources.length)];
   const targetPort= portKeys[Math.floor(Math.random() * portKeys.length)];
   const direction = Math.random() < 0.5 ? 'up' : 'down';
   const mag = Math.floor(magMin + Math.random() * (magMax - magMin));
   const source = PORT_INFO.find(info => info.id === infoId);
-  return { id: _predId++, infoId, tier, resource, targetPort,
+  return { id: predictionIds.next(), infoId, tier, resource, targetPort,
     targetPortName: PORTS[targetPort].name, direction, accuracy, mag,
     turnsUntil, turnsRemaining: turnsUntil,
     applied: false, hit: null, boughtAt: portName,
@@ -792,8 +798,10 @@ const CurrencyPill = ({ type = 'gold', value, label, compact = false, className 
 };
 
 // ==================== 컴포넌트 ====================
-const OceanTycoon = () => {
+const OceanTycoon = ({ initialSave=null }) => {
   const gsRef = useRef(null);
+  const telemetryRef = useRef(null);
+  if (!telemetryRef.current) telemetryRef.current = createPioneerTelemetry(PORT_LOCATIONS, initialSave ? 'resume' : 'fresh');
   const [gs, setGsRaw] = useState(() => {
     const firstCrew = { ...makeCrew(), shipId: 1, specialty: null, navBonus: 0, tradeBonus: 0, rarity: 'common', label: null, repair: 10 };
     const v = {
@@ -806,6 +814,7 @@ const OceanTycoon = () => {
       crew: [firstCrew],
       availableCrew: Array.from({ length: 6 }, () => makeCrew('europe')),
       purchasedInfo: {}, predictions: [], decisionJournal: [],
+      beginnerQuest: { step: DEMO_MODE ? 7 : 0 },
       infoBuyCounts: { rumor: 0, hint: 0, analysis: 0, route: 0 },
       taxLevel: 1,
       totalEarned: 0,
@@ -821,19 +830,26 @@ const OceanTycoon = () => {
   });
   const setGs = useCallback((updater) => {
     setGsRaw(prev => {
-      const next = typeof updater === 'function' ? updater(prev) : updater;
+      const updated = typeof updater === 'function' ? updater(prev) : updater;
+      const next = trackBeginnerVoyage(prev, updated);
       gsRef.current = next;
       return next;
     });
   }, []);
 
-  const [introSlide,    setIntroSlide]    = useState(DEMO_MODE ? INTRO_SLIDES.length : 0);
+  // Drain accepted actions only after the game state is committed; StrictMode replays drain an empty queue.
+  useEffect(() => { telemetryRef.current.observe(gs); }, [gs]);
+
+  const [marcoTalkRequest, setMarcoTalkRequest] = useState(0);
   // 'depart' → 'sailing' → 'sell' → 'buy' → 'done'
   const [tutorialPhase, setTutorialPhase] = useState(DEMO_MODE ? 'done' : 'select');
   const [selShip,       setSelShipRaw]    = useState(1);
   const [tab,           setTab]           = useState('info');
   const [showBuy,       setShowBuy]       = useState(false);
-  const [log,           setLog]           = useState(['⚓ 리스본 항구. 양털 20개가 적재되어 있습니다.']);
+  const [shipGalleryMode, setShipGalleryMode] = useState(null);
+  const [arrival, setArrival] = useState(null);
+  const arrivalBaseline = useRef(gs.ships);
+  const [log,           setLog]           = useState([`⚓ 리스본 항구. 양털 ${DEMO_MODE ? 20 : 8}개가 적재되어 있습니다.`]);
   const [prices,        setPrices]        = useState({});
   const [pricesReady,   setPricesReady]   = useState(false);
   const [priceHistory,  setPriceHistory]  = useState({});
@@ -852,6 +868,17 @@ const OceanTycoon = () => {
   const [showInfo,      setShowInfo]      = useState(false);
   const [tradeThesis,   setTradeThesis]   = useState('');
   const [showAllCrew,   setShowAllCrew]   = useState(false);
+  const [showLedger, setShowLedger] = useState(false);
+  const [showVoyageLog, setShowVoyageLog] = useState(false);
+  useEffect(() => {
+    const closePanels = event => {
+      if (event.key !== 'Escape') return;
+      setShowLedger(false); setShowVoyageLog(false);
+      document.querySelectorAll('.beginner-details[open]').forEach(details => { details.open = false; });
+    };
+    window.addEventListener('keydown', closePanels);
+    return () => window.removeEventListener('keydown', closePanels);
+  }, []);
   const [showQuests,    setShowQuests]    = useState(false);
   const [dailyGoals,    setDailyGoals]    = useState([]);
   const [dailyResetAt,  setDailyResetAt]  = useState(0);
@@ -860,8 +887,7 @@ const OceanTycoon = () => {
   const [taxCrisisInfo, setTaxCrisisInfo] = useState(null); // { tax, exemptCost } | null
   const [missionSubTab, setMissionSubTab] = useState('daily');
   const [mapEvents,     setMapEvents]     = useState([]);
-  const [saveExists,    setSaveExists]    = useState(() => !!localStorage.getItem('pioneer_save'));
-  const [saveDecided,   setSaveDecided]   = useState(DEMO_MODE ? true : false);
+  const [saveDecided,   setSaveDecided]   = useState(!initialSave);
   const [lastSaved,     setLastSaved]     = useState(null);
   const [tradeDone,     setTradeDone]     = useState(null); // { type: 'buy'|'sell', ts: number } — 0.8s 완료 피드백
   const [bigTradePopup, setBigTradePopup] = useState(null); // { amount: number, id: number } — 큰 거래 보상 연출
@@ -870,7 +896,28 @@ const OceanTycoon = () => {
   const [routeMode, setRouteModeRaw] = useState(false);
   const selShipRef = useRef(1);
   const setRouteMode = useCallback((v) => { routeModeRef.current = v; setRouteModeRaw(v); }, []);
-  const setSelShip   = useCallback((id) => { selShipRef.current = id; setSelShipRaw(id); }, []);
+  const setSelShip   = useCallback((id) => {
+    selShipRef.current = id; setSelShipRaw(id);
+    if (id != null) setGs(prev => updateBeginnerQuest(prev, { type: 'select' }));
+  }, [setGs]);
+
+  useEffect(() => {
+    const events = getNewArrivals(arrivalBaseline.current, gs.ships, PORT_LOCATIONS);
+    const voyageCues = DEMO_MODE ? [] : getVoyageSoundCues(arrivalBaseline.current, gs.ships, PORT_LOCATIONS);
+    arrivalBaseline.current = gs.ships;
+    for (const voyageCue of voyageCues) pioneerAudio.play(voyageCue.cue);
+    if (!DEMO_MODE && events.length) setArrival({ ...(events.find(event => event.shipId === selShip) || events[0]), time: Date.now() });
+  }, [gs.ships, selShip]);
+  useEffect(() => () => pioneerAudio.stop(), []);
+  useEffect(() => {
+    if (!arrival) return;
+    const timer = setTimeout(() => setArrival(null), 8000);
+    return () => clearTimeout(timer);
+  }, [arrival]);
+
+  useEffect(() => {
+    if (gs.beginnerQuest?.step >= BEGINNER_QUESTS.length) setTutorialPhase('done');
+  }, [gs.beginnerQuest?.step]);
 
   const mapViewRef = useRef(DEFAULT_MAP_VIEW);
   const [mapView, setMapViewRaw] = useState(DEFAULT_MAP_VIEW);
@@ -883,6 +930,17 @@ const OceanTycoon = () => {
   const [grabbing, setGrabbing] = useState(false);
   const [followShip, setFollowShip] = useState(false);
   const mapRef   = useRef(null);
+  const [mapSize, setMapSize] = useState({ width: 600, height: 400 });
+  useEffect(() => {
+    const element = mapRef.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => {
+      const width = element.clientWidth, height = element.clientHeight;
+      setMapSize(previous => previous.width === width && previous.height === height ? previous : { width, height });
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [saveDecided]);
   const dragRef  = useRef({ active: false, sx: 0, sy: 0, px: 0, py: 0, moved: false });
   const ptrsRef    = useRef({});
   const pinchRef   = useRef({ dist: 0 });
@@ -897,6 +955,7 @@ const OceanTycoon = () => {
 
   const zoomAt = useCallback((factor, centerX = null, centerY = null) => {
     const el = mapRef.current; if (!el) return;
+    setFollowShip(false);
     const cx = centerX ?? el.clientWidth / 2;
     const cy = centerY ?? el.clientHeight / 2;
     setMapView(prev => zoomMapViewAt({
@@ -921,19 +980,29 @@ const OceanTycoon = () => {
     const el = mapRef.current; if (!el) return;
     el.addEventListener('wheel', handleWheel, { passive: false });
     return () => el.removeEventListener('wheel', handleWheel);
-  }, [handleWheel, introSlide]); // introSlide 변경 시 재등록 (인트로 종료 후 지도가 DOM에 마운트됨)
+  }, [handleWheel,saveDecided]);
 
-  // 배 추적: followShip ON일 때 선택된 배에 5배 줌으로 카메라 따라가기
+  // Follow presentation uses a wider view and eases toward a look-ahead point.
   useEffect(() => {
     if (!followShip) return;
-    const ship = gs.ships.find(s => s.id === selShip);
-    if (!ship?.isMoving || !mapRef.current) return;
-    const el = mapRef.current;
-    const W = el.clientWidth, H = el.clientHeight;
-    const zoom = 5;
-    const { x, y } = clampXY(W / 2 - (ship.x / 100) * W * zoom, H / 2 - (ship.y / 100) * H * zoom, zoom);
-    setMapView({ zoom, x, y });
-  }, [gs.ships, followShip, selShip, clampXY, setMapView]);
+    let frame, last=0;
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const tick=now=>{
+      frame=requestAnimationFrame(tick);
+      if(now-last<48)return;
+      const elapsed=last?now-last:50;last=now;
+      const ship=gsRef.current?.ships.find(s=>s.id===selShip), el=mapRef.current;
+      if(!ship?.isMoving||!el)return;
+      const W=el.clientWidth,H=el.clientHeight,zoom=FOLLOW_ZOOM;
+      const angle=Math.atan2((ship.targetY-ship.y)*H,(ship.targetX-ship.x)*W);
+      const target=clampXY(W*(.5-Math.cos(angle)*.1)-(ship.x/100)*W*zoom,H*(.5-Math.sin(angle)*.08)-(ship.y/100)*H*zoom,zoom);
+      const next=reduced.matches?{...target,zoom}:easeCamera(mapViewRef.current,{...target,zoom},elapsed);
+      const before=mapViewRef.current;
+      if(Math.abs(next.x-before.x)+Math.abs(next.y-before.y)+Math.abs(next.zoom-before.zoom)>.025)setMapView(next);
+    };
+    frame=requestAnimationFrame(tick);
+    return()=>cancelAnimationFrame(frame);
+  }, [followShip, selShip, clampXY, setMapView]);
 
   // 배가 정박하면 추적 모드 자동 해제
   useEffect(() => {
@@ -1032,6 +1101,9 @@ const OceanTycoon = () => {
     if (!p) return;
     setShowPortPrice(null);
     setSelectedPortRes(null);
+    // Reviewing the displayed comparison or confirming a route is an action;
+    // merely opening a port window is not a completed comparison.
+    setGs(prev => updateBeginnerQuest(prev, { type: 'inspect' }));
     setGs(prev => {
       const s = prev.ships.find(x => x.id === sid); if (!s) return prev;
       if (prev.crew.filter(c => c.shipId === sid).length < 1) { addLog('🚫 출항하려면 승무원이 최소 1명 필요!'); return prev; }
@@ -1050,6 +1122,8 @@ const OceanTycoon = () => {
   }, [addLog, setGs, setRouteMode, tutorialPhase, setTutorialPhase]);
 
   const onPtrUp = useCallback((e) => {
+    // Opening an overlay can emit pointerleave without a preceding map press.
+    if (!ptrsRef.current[e.pointerId]) return;
     const wasMoved = dragRef.current.moved || zoomDragRef.current.active;
     delete ptrsRef.current[e.pointerId];
     if (Object.keys(ptrsRef.current).length === 0) {
@@ -1165,12 +1239,16 @@ const OceanTycoon = () => {
 
   const handleLoad = useCallback(() => {
     try {
-      const raw = localStorage.getItem('pioneer_save');
-      if (!raw) return;
-      const data = JSON.parse(raw);
+      const data = initialSave;
+      if (!data) return;
       if (!['1.1','1.2'].includes(data.saveVersion)) { addLog('⚠️ 저장 버전 불일치. 새 게임을 시작합니다.'); setSaveDecided(true); return; }
-      const loadedGs = { visitedPorts: getInitialVisitedPorts(), ...data.gs };
+      const loadedGs = { ...gsRef.current, ...data.gs, beginnerQuest: restoreBeginnerQuest(data.gs),
+        ships:data.gs.ships.map(ship=>({...gsRef.current.ships[0],...ship,cargo:ship.cargo||{},upgrades:{speed:0,cargo:0,crew:0,...ship.upgrades}})) };
+      arrivalBaseline.current = loadedGs.ships;
+      telemetryRef.current.reset(loadedGs);
+      setArrival(null);
       loadedGs.visitedPorts = [...new Set([...getInitialVisitedPorts(), ...(loadedGs.visitedPorts || [])])];
+      predictionIds.restore(loadedGs);
       setGs(loadedGs);
       if (data.dailyGoals && data.dailyResetAt) {
         const now = Date.now();
@@ -1187,14 +1265,7 @@ const OceanTycoon = () => {
       addLog(`📂 저장된 게임을 불러왔습니다. (${t})`);
     } catch { addLog('⚠️ 저장 파일 손상. 새 게임을 시작합니다.'); }
     setSaveDecided(true);
-  }, [addLog, setGs]);
-
-  const handleNew = useCallback(() => {
-    localStorage.removeItem('pioneer_save');
-    setSaveExists(false);
-    setSaveDecided(true);
-    addLog('🆕 새 게임을 시작합니다.');
-  }, [addLog]);
+  }, [addLog, setGs, initialSave]);
 
   // 초기화 — 가격 + 퀘스트 생성
   useEffect(() => {
@@ -1221,6 +1292,10 @@ const OceanTycoon = () => {
     const nextMidnight = new Date(); nextMidnight.setHours(24, 0, 0, 0);
     setDailyResetAt(nextMidnight.getTime());
   }, []);
+
+  // The game is mounted only after a lobby choice. Restore after price/quest
+  // initialization so the initial reset cannot overwrite the saved voyage.
+  useEffect(() => { if(initialSave)handleLoad(); },[initialSave,handleLoad]);
 
   // ── 일일 목표 카운트다운 & 자동 리셋 ──
   useEffect(() => {
@@ -1270,10 +1345,7 @@ const OceanTycoon = () => {
             addLog(`✅ ${s.name}이(가) 도착했습니다!`);
             const finalX = s.destinationX ?? s.targetX;
             const finalY = s.destinationY ?? s.targetY;
-            const arrivedPk = Object.entries(PORTS).find(([key, p]) => {
-              const h = portHarbor(key);
-              return Math.hypot(p.x - finalX, p.y - finalY) < 3.5 || Math.hypot(h.x - finalX, h.y - finalY) < 3.5;
-            })?.[0];
+            const arrivedPk = getNearestPortKey({ x: finalX, y: finalY }, PORT_LOCATIONS);
             if (arrivedPk) ap.push({ shipId: s.id, portKey: arrivedPk });
             return { ...s, x: finalX, y: finalY, isMoving: false, targetX: null, targetY: null,
               destinationX: null, destinationY: null, route: null, routeIndex: 0,
@@ -1322,7 +1394,8 @@ const OceanTycoon = () => {
             const isNew = !(prev.visitedPorts || getInitialVisitedPorts()).includes(pk);
             if (isNew && Math.random() < 0.2) {
               const ri = PORT_INFO[0];
-              newRumors.push(makePrediction('rumor', 'basic', pk, PORTS[pk].name, ri.accuracy, ri.magMin, ri.magMax, 1 + Math.floor(Math.random() * 3)));
+              const scope = (prev.beginnerQuest?.step ?? 7) < 7 ? getBeginnerInfoScope({ ports: PORTS, unlocked: key => getPortAccessState(key, prev.totalEarned).unlocked, resources: Object.keys(RESOURCES), tradeable: resource => (RESOURCE_TIER[resource] || 1) === 1 || (prev.totalEarned || 0) >= (TIER_GOLD_REQ[RESOURCE_TIER[resource]] || 0) }) : null;
+              newRumors.push({ ...makePrediction('rumor', 'basic', pk, PORTS[pk].name, ri.accuracy, ri.magMin, ri.magMax, 1 + Math.floor(Math.random() * 3), scope), paidCost: 0 });
               addLog(`📰 ${PORTS[pk].name}에서 시장 소문을 입수했습니다!`);
             }
           });
@@ -1466,31 +1539,16 @@ const OceanTycoon = () => {
     const id = setInterval(() => {
       const elapsed = Math.floor((Date.now() - lastMarketEvent) / 1000);
       if (elapsed >= MARKET_EVENT_INTERVAL_SECONDS) {
+        const appliedAt = Date.now();
         setPrices(prevPrices => {
           const eventResult = applyMajorMarketEvent(prevPrices);
-          let nextPrices = eventResult.prices;
-          const predictionPrices = Object.fromEntries(
-            Object.entries(nextPrices).map(([port, resources]) => [port, { ...resources }]),
-          );
-          const applied = (gsRef.current?.predictions || []).map(pred => {
-            if (pred.applied) return pred;
-            const remaining = (pred.turnsRemaining ?? 1) - 1;
-            if (remaining > 0) return { ...pred, turnsRemaining: remaining };
-            const hit = Math.random() < pred.accuracy;
-            if (hit) {
-              const dir = pred.direction === 'up' ? 1 : -1;
-              predictionPrices[pred.targetPort][pred.resource] = Math.max(
-                20,
-                (predictionPrices[pred.targetPort][pred.resource] || 100) + dir * pred.mag,
-              );
-            }
-            return { ...pred, turnsRemaining: 0, applied: true, hit };
-          });
-          nextPrices = predictionPrices;
+          const tick = applyPredictionMarketTick(eventResult.prices, gsRef.current?.predictions || [], { appliedAt });
+          const nextPrices = tick.prices;
           setGs(prev => ({
             ...prev,
             availableQuests: generateQuests(),
-            predictions: applied.slice(-30),
+            predictions: tick.predictions.slice(-30),
+            ...(Array.isArray(prev.decisionJournal) ? { decisionJournal: recordPredictionObservations(prev.decisionJournal, tick.observations) } : {}),
           }));
           setPriceHistory(history => appendPriceHistorySnapshot(history, nextPrices));
           const firstImpact = eventResult.impacts[0];
@@ -1546,7 +1604,7 @@ const OceanTycoon = () => {
   // 파생값
   const cur     = gs.ships.find(s => s.id === selShip) || null;
   const portKey = cur ? portOf(cur) : null;
-  const atPort  = !!portKey;
+  const atPort  = !!portKey && !cur?.isMoving;
   const st      = cur ? calcStats(cur, gs.crew) : null;
   const nextTaxAmount = calcTax(gs.ships.length, gs.taxLevel);
   const nextUnlockProgress = getNextUnlockProgress({
@@ -1648,7 +1706,7 @@ const OceanTycoon = () => {
     if (atPort && !cur?.isMoving) {
       setShowPortPrice(null);
       setSelectedPortRes(null);
-      setShowMarket(true);
+      setShowMarket((gsRef.current?.beginnerQuest?.step ?? 7) >= 3);
     }
     else { setShowMarket(false); setShowSellModal(false); }
   }, [atPort, cur?.isMoving]);
@@ -1698,17 +1756,20 @@ const OceanTycoon = () => {
     const tradePct = calcStats(cur, gs.crew).tradePct;
     const price = calcBuyPrice(prices[portKey]?.[res] || 0, tradePct);
     const total = getBuyTotal(price, n);
-    if (gsRef.current.gold < total) { addLog(`❌ 금 부족! 필요: ${total.toLocaleString()}금`); return; }
+    const requestId = telemetryRef.current.request('buy', res, portKey, cur, n);
+    if (gsRef.current.gold < total) { telemetryRef.current.reject(requestId, 'insufficient_gold'); addLog(`❌ 금 부족! 필요: ${total.toLocaleString()}금`); return; }
     const cap = calcStats(cur, gs.crew).capacity;
-    if (cargoN(cur) + n > cap) { addLog(`❌ 화물 공간 부족! 여유: ${cap - cargoN(cur)}개`); return; }
-    setGs(prev => ({ ...prev, gold: prev.gold - total,
-      ships: prev.ships.map(s => s.id === cur.id ? { ...s, cargo: { ...s.cargo, [res]: (s.cargo[res] || 0) + n } } : s) }));
+    if (cargoN(cur) + n > cap) { telemetryRef.current.reject(requestId, 'insufficient_capacity'); addLog(`❌ 화물 공간 부족! 여유: ${cap - cargoN(cur)}개`); return; }
+    telemetryRef.current.trade('buy', res, portKey, cur, n, -total, requestId);
+    setGs(prev => updateBeginnerQuest({ ...prev, gold: prev.gold - total,
+      ships: prev.ships.map(s => s.id === cur.id ? { ...s, cargo: { ...s.cargo, [res]: (s.cargo[res] || 0) + n } } : s) }, { type: 'buy', shipId: cur.id }));
     setPrices(prevPrices => {
       const nextPrices = applyPlayerTradeImpact(prevPrices, portKey, res, n, 'buy');
       setPriceHistory(history => appendPriceHistorySnapshot(history, nextPrices));
       return nextPrices;
     });
     addLog(`✅ ${RESOURCES[res].icon} ${res} ×${n} 구매 -${total.toLocaleString()}금 (구매 수수료 없음)`);
+    pioneerAudio.play('trade');
     setTradeDone({ type: 'buy', ts: Date.now() });
     setTimeout(() => setTradeDone(null), 800);
   }, [cur, portKey, prices, setGs, gs.crew, addLog, setPrices]);
@@ -1717,7 +1778,8 @@ const OceanTycoon = () => {
     if (!cur || !portKey || n < 1 || cur.isMoving) return;
     const have = cur.cargo[res] || 0;
     const qty = Math.min(n, have);
-    if (qty < 1) { addLog('❌ 화물 없음!'); return; }
+    const requestId = telemetryRef.current.request('sell', res, portKey, cur, n);
+    if (qty < 1) { telemetryRef.current.reject(requestId, 'insufficient_cargo'); addLog('❌ 화물 없음!'); return; }
     const tradePct = calcStats(cur, gs.crew).tradePct;
     const price = calcSellPrice(prices[portKey]?.[res] || 0, tradePct);
     const feeRate = getFeeRate(tradePct);
@@ -1725,8 +1787,14 @@ const OceanTycoon = () => {
     const prevEarned = gsRef.current?.totalEarned || 0;
     const newEarned = prevEarned + total;
     const milestoneCrossed = EARN_MILESTONES.filter(m => m > prevEarned && m <= newEarned).length;
+    const acceptedAt = Date.now();
+    telemetryRef.current.trade('sell', res, portKey, cur, qty, total, requestId);
     setGs(prev => {
-      const cargo = { ...prev.ships.find(s => s.id === cur.id).cargo };
+      const soldShip = prev.ships.find(s => s.id === cur.id);
+      const cargo = { ...soldShip.cargo };
+      const saleProof = !soldShip.isMoving && portOf(soldShip) === portKey && (soldShip.cargo[res] || 0) >= qty
+        ? { shipId: cur.id, portKey, resource: res, quantity: qty, quote: prices[portKey]?.[res], unitPrice: price, feeRate, netProceeds: total, requestId, acceptedAt }
+        : null;
       cargo[res] = (cargo[res] || 0) - qty;
       if (cargo[res] <= 0) delete cargo[res];
       let goldBonus = 0, gemBonus = 0;
@@ -1754,11 +1822,11 @@ const OceanTycoon = () => {
         if (done) { goldBonus += d.reward; addLog(`📦 배달 완료! ${d.npc}: ${RESOURCES[res].icon} ${res} → ${d.toPortName} +${d.reward.toLocaleString()}금!`); }
         return { ...d, progress: np, completed: done };
       });
-      return { ...prev, gold: prev.gold + total + goldBonus, gems: prev.gems + gemBonus,
+      return attachSaleReceipt(updateBeginnerQuest({ ...prev, gold: prev.gold + total + goldBonus, gems: prev.gems + gemBonus,
         totalEarned: (prev.totalEarned || 0) + total,
         taxLevel: prev.taxLevel + milestoneCrossed,
         ships: prev.ships.map(s => s.id === cur.id ? { ...s, cargo } : s),
-        activeQuests: updatedQuests, activeDeliveries: updatedDeliveries };
+        activeQuests: updatedQuests, activeDeliveries: updatedDeliveries }, { type: 'sell', shipId: cur.id, total, feeRate }), saleProof, gs.decisionJournal);
     });
     addLog(`💰 ${RESOURCES[res].icon} ${res} ×${qty} 판매 +${total.toLocaleString()}금 (수수료 ${feeRate}%)`);
     if (milestoneCrossed > 0) addLog(`📊 무역 규모 성장! 세금 레벨 상승 (${EARN_MILESTONES.find(m => m > prevEarned && m <= newEarned)?.toLocaleString()}금 돌파)`);
@@ -1767,6 +1835,7 @@ const OceanTycoon = () => {
       setPriceHistory(history => appendPriceHistorySnapshot(history, nextPrices));
       return nextPrices;
     });
+    pioneerAudio.play('trade');
     setTradeDone({ type: 'sell', ts: Date.now() });
     setTimeout(() => setTradeDone(null), 800);
     if (total >= 1000) {
@@ -1793,7 +1862,7 @@ const OceanTycoon = () => {
       if (bonusGold > 0 || bonusGems > 0) setGsRaw(prev => ({ ...prev, gold: prev.gold + bonusGold, gems: prev.gems + bonusGems }));
       return next;
     });
-  }, [cur, portKey, prices, setGs, gs.crew, addLog]);
+  }, [cur, portKey, prices, setGs, gs.crew, gs.decisionJournal, addLog]);
 
   const refuel = () => {
     if (!cur || !portKey) return;
@@ -1837,6 +1906,7 @@ const OceanTycoon = () => {
 
   const buySh = (tk) => {
     const t = SHIP_TYPES[tk];
+    if (!t || !atPort || !(PORT_SHIPS[portKey] || []).includes(tk)) { addLog('❌ 정박한 항구의 조선소에서만 건조할 수 있습니다.'); return false; }
     if (gs.gold < t.cost) { addLog('❌ 금 부족!'); return; }
     const nid = Math.max(...gs.ships.map(s => s.id), 0) + 1;
     const ns = { id: nid, type: tk, name: `${t.name} ${nid}호`,
@@ -1847,6 +1917,7 @@ const OceanTycoon = () => {
     setGs(prev => ({ ...prev, gold: prev.gold - t.cost, ships: [...prev.ships, ns], taxLevel: prev.taxLevel + 1 }));
     setSelShip(nid); setShowBuy(false);
     addLog(`⚓ ${t.icon} ${ns.name} 건조! 세금 레벨 상승. -${t.cost}금`);
+    return true;
   };
   const upgrade = (sid, key) => {
     const s = gs.ships.find(x => x.id === sid); if (!s) return;
@@ -1868,9 +1939,15 @@ const OceanTycoon = () => {
     const turnsUntil = info.id === 'rumor' ? 1 + Math.floor(Math.random() * 3)
                      : info.id === 'hint'   ? 1 + Math.floor(Math.random() * 2)
                      : 1;
-    const pred = makePrediction(info.id, info.tier, fromKey, PORTS[fromKey].name, info.accuracy, info.magMin, info.magMax, turnsUntil);
+    const scope = (gs.beginnerQuest?.step ?? 7) < 7 ? getBeginnerInfoScope({
+      ports: PORTS,
+      unlocked: key => getPortAccessState(key, gs.totalEarned).unlocked,
+      resources: Object.keys(RESOURCES),
+      tradeable: resource => (RESOURCE_TIER[resource] || 1) === 1 || (gs.totalEarned || 0) >= (TIER_GOLD_REQ[RESOURCE_TIER[resource]] || 0),
+    }) : null;
+    const pred = { ...makePrediction(info.id, info.tier, fromKey, PORTS[fromKey].name, info.accuracy, info.magMin, info.magMax, turnsUntil, scope), paidCost: cost };
     setGs(prev => ({
-      ...prev, gold: prev.gold - cost,
+      ...updateBeginnerQuest(prev, { type: 'info' }), gold: prev.gold - cost,
       purchasedInfo: premKey ? { ...prev.purchasedInfo, [premKey]: true } : prev.purchasedInfo,
       predictions: [...prev.predictions, pred],
       infoBuyCounts: info.repeat ? { ...prev.infoBuyCounts, [info.id]: (prev.infoBuyCounts[info.id] || 0) + 1 } : prev.infoBuyCounts,
@@ -2081,7 +2158,7 @@ const OceanTycoon = () => {
       const info = PORT_INFO[infoIdx];
       const cost = infoCurrentCost(info, snap.infoBuyCounts, snap.taxLevel);
       if (snap.gold < cost + 3000) return;
-      const pred = makePrediction(info.id, info.tier, portK, PORTS[portK].name, info.accuracy, info.magMin, info.magMax, 1 + Math.floor(Math.random() * 2));
+      const pred = { ...makePrediction(info.id, info.tier, portK, PORTS[portK].name, info.accuracy, info.magMin, info.magMax, 1 + Math.floor(Math.random() * 2)), paidCost: cost };
       setGs(prev => ({
         ...prev, gold: prev.gold - cost,
         predictions: [...prev.predictions, pred],
@@ -2262,55 +2339,32 @@ const OceanTycoon = () => {
   };
 
   // ==================== UI ====================
-  if (introSlide < INTRO_SLIDES.length) {
-    const slide = INTRO_SLIDES[introSlide];
-    const isLast = introSlide === INTRO_SLIDES.length - 1;
-    return (
-      <div className="fixed inset-0 bg-gradient-to-br from-blue-950 via-black to-blue-900 flex items-center justify-center z-50 p-4">
-        <div className="max-w-lg w-full">
-          <div className="flex justify-center gap-2 mb-6">
-            {INTRO_SLIDES.map((_, i) => <div key={i} className={`h-2 rounded-full transition-all ${i===introSlide?'w-6 bg-yellow-400':i<introSlide?'w-2 bg-yellow-600':'w-2 bg-gray-600'}`}/>)}
-          </div>
-          <div className="bg-gray-900 border-2 border-yellow-600 rounded-2xl p-8 shadow-2xl text-center">
-            <img src={pioneerLogoUrl} alt="Pioneer" className="w-28 h-28 mx-auto mb-4 drop-shadow-lg" />
-            <img src={pioneerWordmarkUrl} alt="PIONEER" className="h-10 mx-auto mb-1" />
-            <p className="text-sm text-blue-300 mb-5">{slide.subtitle}</p>
-            <div className="text-sm text-gray-200 whitespace-pre-line leading-relaxed text-left bg-blue-950 rounded-xl p-4 mb-6">{slide.body}</div>
-            <div className="flex gap-3">
-              {introSlide > 0 && <button onClick={() => setIntroSlide(i => i-1)} className="flex-1 py-2 rounded-lg border border-gray-600 text-gray-400 hover:text-yellow-400 text-sm">← 이전</button>}
-              <button onClick={() => setIntroSlide(i => i+1)} className="flex-1 py-3 rounded-lg bg-yellow-500 text-gray-900 font-bold text-sm hover:bg-yellow-300 transition-all">
-                {isLast ? '🚢 항해 시작!' : '다음 →'}
-              </button>
-            </div>
-            {introSlide === 0 && <button onClick={() => setIntroSlide(INTRO_SLIDES.length)} className="mt-3 text-xs text-gray-600 hover:text-gray-400">건너뛰기</button>}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   const completedQuests = gs.activeQuests.filter(q => q.completed).length;
   const predictionHits = gs.predictions.filter(p => p.applied && p.hit).length;
   const infoNetworkLevel = Math.min(5, 1 + Math.floor(predictionHits / 3));
   const infoNetworkDiscount = (infoNetworkLevel - 1) * 0.05;
-  const loadDialogSavedAt = (() => { try { return new Date(JSON.parse(localStorage.getItem('pioneer_save'))?.savedAt).toLocaleString('ko-KR'); } catch { return ''; } })();
-  return (
-    <div className="bg-gradient-to-br from-ocean-dark via-ocean-blue to-ocean-dark h-screen text-gold-light font-sans flex flex-col overflow-hidden" style={{ userSelect:'none' }}>
-      {/* 불러오기 다이얼로그 */}
-      {saveExists && !saveDecided && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
-          <div className="bg-gray-900 border-2 border-yellow-500 rounded-2xl p-8 text-center max-w-sm w-full mx-4 shadow-2xl">
-            <div className="text-4xl mb-3">⚓</div>
-            <h2 className="text-xl font-bold text-yellow-400 mb-1">저장된 항해 기록</h2>
-            <p className="text-xs text-gray-400 mb-5">{loadDialogSavedAt}</p>
-            <div className="flex gap-3">
-              <button onClick={handleNew} className="flex-1 py-2 rounded-lg border border-gray-600 text-gray-300 hover:text-white hover:border-gray-400 text-sm transition-colors">🆕 새 게임</button>
-              <button onClick={handleLoad} className="flex-1 py-2 rounded-lg bg-yellow-500 text-gray-900 font-bold text-sm hover:bg-yellow-300 transition-colors">📂 계속하기</button>
-            </div>
-          </div>
-        </div>
-      )}
+  const arrivalInline = arrival && arrival.shipId === cur?.id && showMarket && atPort && arrival.portKey === portKey;
+  const renderArrival = inline => {
+    const ship = gs.ships.find(candidate => candidate.id === arrival?.shipId);
+    if (!ship || ship.isMoving || portOf(ship) !== arrival.portKey) return null;
+    const port = PORTS[arrival.portKey];
+    return <HarborArrival paused={paused} inline={inline} region={port.region} shipType={ship.type} portName={port.name} shipName={ship.name} cargoCount={cargoN(ship)}
+      illustration={<PortIcon portKey={arrival.portKey} region={port.region} className="arrival-port-art" />}
+      onClose={() => setArrival(null)} onMarket={() => { setSelShip(ship.id); setShowInfo(false); setShowPortPrice(null); setShowMarket(true); }} />;
+  };
+  if (!saveDecided) return <main className="pioneer-lobby" aria-label="항해 기록 불러오는 중"><p role="status">항해 기록을 불러오고 있습니다.</p></main>;
 
+  return (
+    <div data-sprites-paused={paused} className="pioneer-game h-screen text-gold-light font-sans flex flex-col overflow-hidden" style={{ userSelect:'none' }}>
+      <SpriteVisibility />
+      {shipGalleryMode && <ShipGallery mode={shipGalleryMode} onMode={setShipGalleryMode} ships={gs.ships} types={SHIP_TYPES}
+        saleTypes={atPort ? PORT_SHIPS[portKey] || [] : []} currentShip={cur} gold={gs.gold} portName={atPort ? PORTS[portKey].name : ''}
+        renderShip={(type, className) => <ShipIcon type={type} className={className} />}
+        renderGold={value => <CurrencyPill type="gold" value={value} compact />}
+        onSelect={id => { setSelShip(id); setRouteMode(false); setShipGalleryMode(null); }}
+        onBuy={type => { if (buySh(type)) { setShipGalleryMode(null); } }}
+        onClose={() => setShipGalleryMode(null)} />}
+      {arrival && !arrivalInline && !showInfo && !shipGalleryMode && renderArrival(false)}
       {/* 전체 승무원 모달 */}
       {showAllCrew && (
         <div className="fixed inset-0 bg-black bg-opacity-80 z-40 flex items-center justify-center p-4">
@@ -2334,7 +2388,7 @@ const OceanTycoon = () => {
                           {onBoard.map(c => (
                             <div key={c.id} className="bg-ocean-dark rounded px-2 py-1 text-xs flex justify-between items-center">
                               <div>
-                                <span className={`font-bold ${rarityColor(c.rarity)}`}>{c.name}</span>
+                                <CrewSprite row={c.name==='마르코'?0:1} paused={paused} label="선원 초상" className="crew-overview-portrait" /><span className={`font-bold ${rarityColor(c.rarity)}`}>{c.name}</span>
                                 {c.label && <div className={`text-xs ${rarityColor(c.rarity)}`}>{c.label}</div>}
                                 <div className="text-gray-400">항:{c.navigation} 상:{c.trading} 수:{c.repair}</div>
                               </div>
@@ -2351,7 +2405,7 @@ const OceanTycoon = () => {
                   <div className="grid grid-cols-2 gap-1">
                     {gs.crew.filter(c => !c.shipId).map(c => (
                       <div key={c.id} className="bg-ocean-dark rounded px-2 py-1 text-xs">
-                        <span className={`font-bold ${rarityColor(c.rarity)}`}>{c.name}</span>
+                        <CrewSprite row={c.name==='마르코'?0:1} paused={paused} label="선원 초상" className="crew-overview-portrait" /><span className={`font-bold ${rarityColor(c.rarity)}`}>{c.name}</span>
                         {c.label && <div className={rarityColor(c.rarity)}>{c.label}</div>}
                         <div className="text-gray-400">항:{c.navigation} 상:{c.trading} 수:{c.repair}</div>
                         <div className="flex gap-1 mt-1 flex-wrap">
@@ -2544,6 +2598,12 @@ const OceanTycoon = () => {
         const routeCrewCount = cur ? gs.crew.filter(c => c.shipId === cur.id).length : 0;
         const routeSamePort = cur ? Math.hypot(cur.x - port.x, cur.y - port.y) < 1 : false;
         const canConfirmRoute = !!routeCandidate && routeAccess.unlocked && routeCrewCount > 0 && !routeSamePort;
+        const routePreview = cur && st ? getVoyagePreview({
+          cargo: cur.cargo, currentPrices: prices[portKey] || {}, destinationPrices: prices[showPortPrice],
+          feeRate: getFeeRate(st.tradePct),
+          route: createDepartureState(cur, portWithHarbor(showPortPrice), portKey ? portWithHarbor(portKey) : null).route,
+          speed: st.speed * st.weather.speedMult, fuel: cur.fuel, hull: cur.hull,
+        }) : null;
 
         const renderChart = (d, W, H) => {
           if (!d) return null;
@@ -2569,50 +2629,50 @@ const OceanTycoon = () => {
         };
 
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm" onClick={() => { setShowPortPrice(null); setSelectedPortRes(null); }} onPointerDown={e => e.stopPropagation()}>
-            <div className="w-[700px] max-h-[90vh] game-modal-frame flex flex-col rounded-2xl shadow-2xl overflow-hidden border border-slate-700"
-              style={{backgroundColor:'#0b1623'}} onClick={e => e.stopPropagation()}>
+          <HarborDialog label={`${port.name} 시세와 항로`} onClose={() => { setShowPortPrice(null); setSelectedPortRes(null); }} className="flex items-center justify-center" onPointerDown={e => e.stopPropagation()}>
+            <div
+              className="w-[1040px] max-w-[calc(100vw_-_2rem)] max-h-[90vh] game-modal-frame harbor-refined harbor-price-panel flex flex-col shadow-2xl overflow-hidden border"
+              onClick={e => e.stopPropagation()}>
 
               {/* ── 헤더 ── */}
-              <div className="flex items-center justify-between px-5 py-3.5 flex-shrink-0" style={{background:'#0f1e30', borderBottom:'1px solid #1e3a5f'}}>
-                <div>
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <span className="text-lg font-bold text-white">{port.country} {port.name}</span>
-                    <span className="text-xs px-2 py-0.5 rounded-full font-bold" style={{background:rs.color+'22', color:rs.color, border:`1px solid ${rs.color}55`}}>{rs.icon} {rs.label}</span>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 font-bold">● 거래소 개장</span>
-                    {!portAccess.unlocked && <span className="text-xs px-2 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-600 font-bold">항로 잠김</span>}
-                    {portAccess.unlocked && !visitedPort && <span className="text-xs px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-700 font-bold">미방문</span>}
-                    {routeCandidate && <span className="text-xs px-2 py-0.5 rounded-full bg-yellow-950 text-yellow-300 border border-yellow-700 font-bold">목적지 후보</span>}
+              <div className="port-price-header harbor-price-header flex-shrink-0">
+                <HarborScene region={port.region} />
+                <div className="harbor-heading">
+                  <h2 className="harbor-heading-title">{port.country} {port.name}</h2>
+                  <span className="harbor-heading-region">{rs.label} 항로</span>
+                  <div className="harbor-status-list">
+                    <span className="harbor-status is-open">거래소 개장</span>
+                    {!portAccess.unlocked && <span className="harbor-status is-locked">항로 잠김</span>}
+                    {portAccess.unlocked && !visitedPort && <span className="harbor-status is-new">미방문</span>}
+                    {routeCandidate && <span className="harbor-status is-candidate">목적지 후보</span>}
                   </div>
-                  <div className="flex items-center gap-3 text-xs text-slate-500">
+                  <div className="harbor-summary">
                     <span>상품 {allRes.length}종</span>
-                    <span className="text-emerald-500">▲ {risers}종 상승</span>
-                    <span className="text-red-500">▼ {fallers}종 하락</span>
-                    <span className="text-slate-600">{allRes.length - risers - fallers}종 보합</span>
-                    {!portAccess.unlocked && <span className="text-yellow-400">해금: {portAccess.label}</span>}
+                    <span className="is-up">▲ {risers}종 상승</span>
+                    <span className="is-down">▼ {fallers}종 하락</span>
+                    <span>{allRes.length - risers - fallers}종 보합</span>
+                    {!portAccess.unlocked && <span className="is-unlock">해금: {portAccess.label}</span>}
                   </div>
                 </div>
                 <button onClick={() => { setShowPortPrice(null); setSelectedPortRes(null); }}
-                  className="w-8 h-8 flex items-center justify-center rounded-full text-slate-500 hover:text-white hover:bg-white/10 transition-colors text-lg">✕</button>
+                  aria-label="시세창 닫기" title="시세창 닫기"
+                  className="harbor-close flex items-center justify-center transition-colors">✕</button>
               </div>
 
+              <BeginnerQuestHint progress={gs.beginnerQuest} steps={[1, 2, 6]} />
               {/* ── 본문: 좌측 목록 + 우측 차트 ── */}
-              <div className="flex flex-1 min-h-0">
+              <div className="port-price-body flex flex-1 min-h-0">
                 {/* 좌: 상품 목록 */}
-                <div className="w-44 flex-shrink-0 overflow-y-auto" style={{background:'#0a1520', borderRight:'1px solid #1e3a5f'}}>
+                <div className="harbor-res-list w-44 flex-shrink-0 overflow-y-auto">
                   {allRes.map(({ res, icon, cur2, delta, pct }) => {
                     const isUp = delta > 0, isDown = delta < 0;
                     const isSel = res === selRes;
                     return (
                       <button key={res}
                         onClick={() => setSelectedPortRes(res)}
-                        className="w-full flex items-center gap-2 px-3 py-2.5 text-left transition-colors"
-                        style={{
-                          background: isSel ? '#132233' : 'transparent',
-                          borderLeft: isSel ? '3px solid #3b82f6' : '3px solid transparent',
-                          borderBottom: '1px solid #1e3a5f22'
-                        }}>
-                        <span className="text-lg leading-none">{icon}</span>
+                        aria-pressed={isSel}
+                        className={`harbor-res-item w-full flex items-center gap-2 px-3 py-2.5 text-left transition-colors ${isSel ? 'is-selected' : ''}`}>
+                        <ResourceIcon res={res} className="w-8 h-8" />
                         <div className="flex-1 min-w-0">
                           <div className="text-xs font-bold text-white truncate">{res}</div>
                           <div className="text-xs text-slate-400">{cur2.toLocaleString()}</div>
@@ -2635,7 +2695,7 @@ const OceanTycoon = () => {
                         {/* 상품명 + 현재가 */}
                         <div className="flex items-start justify-between">
                           <div className="flex items-center gap-2">
-                            <span className="text-3xl">{icon}</span>
+                            <ResourceIcon res={res} className="w-12 h-12" />
                             <div>
                               <div className="text-lg font-bold text-white">{res}</div>
                               <div className="text-xs text-slate-500">{port.name} 현재 시세</div>
@@ -2649,10 +2709,41 @@ const OceanTycoon = () => {
                           </div>
                         </div>
 
+                        {routeCandidate && (
+                          <div className="route-sale-panel harbor-route-panel px-4 py-3 flex flex-wrap items-center gap-3">
+                            <div className="flex-1 min-w-0 basis-full">
+                              <div className="text-sm font-bold text-gold">목적지 확인</div>
+                              <div className="text-xs text-slate-400 mt-0.5">
+                                {cur.name} → {port.country} {port.name}
+                                {!routeAccess.unlocked && ` · ${routeAccess.label}`}
+                                {routeCrewCount < 1 && ' · 승무원 필요'}
+                                {routeSamePort && ' · 현재 위치'}
+                              </div>
+                              {routePreview && <div className="route-sale-preview mt-2 space-y-1 text-xs" aria-label="항로 판매 비교">
+                                <p>예상 판매 수령액 <strong>{routePreview.proceeds.toLocaleString()}금</strong> · 수수료 {getFeeRate()}% 포함</p>
+                                {atPort && <p>현재 항구 판매 대비 <strong>{routePreview.saleDifference >= 0 ? '+' : ''}{routePreview.saleDifference.toLocaleString()}금</strong> · 매입 원가를 뺀 순이익은 아닙니다.</p>}
+                                <p>예상 항해 {routePreview.seconds == null ? '확인 필요' : `${Math.floor(routePreview.seconds / 60)}분 ${routePreview.seconds % 60}초`} · 날씨 {st.weather.name}</p>
+                                <p className="text-amber-200">항해 위험: {routePreview.warnings.join(' ') || '현재 연료·내구도 양호. 항해 중 날씨·해적·시세가 달라질 수 있습니다.'}</p>
+                                <p className="text-gray-300">항해사 · {routePreview.saleDifference > 0 ? '지금보다 더 받을 수 있겠군요. 항해 시간과 위험도 함께 살펴보세요.' : '다른 항구 가격도 비교해 볼까요? 출항은 선장님 선택이에요.'}</p>
+                                {gs.beginnerQuest?.step === 1 && <button className="beginner-port-link px-2 py-1" onClick={() => setGs(prev => updateBeginnerQuest(prev, { type: 'inspect' }))}>판매 금액·항로 비교 확인</button>}
+                              </div>}
+                            </div>
+                            <button
+                              data-guide-target="confirm-route" onClick={() => chooseDestinationPort(showPortPrice)}
+                              disabled={!canConfirmRoute}
+                              className={`h-11 px-5 game-button-gold-frame rounded-lg font-black text-sm bg-gold text-ocean-dark hover:bg-yellow-300 disabled:bg-slate-800 disabled:text-slate-500 disabled:border-slate-700 border border-yellow-300 inline-flex items-center gap-2 ${tutorialPhase === 'confirm' ? 'animate-pulse ring-2 ring-yellow-100' : ''}`}>
+                              <UiIcon name="compass" className="w-5 h-5" /> 목적지 확정
+                            </button>
+                          </div>
+                        )}
+
                         {/* 대형 차트 */}
-                        <div className="w-full rounded-xl overflow-hidden" style={{height:160, background:'#060e18', border:'1px solid #1e3a5f'}}>
+                        <div className="harbor-chart-frame w-full overflow-hidden">
                           {renderChart(detail, 500, 160)}
                         </div>
+                        {detail.hist.length < 2 && (
+                          <div className="text-xs text-slate-400" style={{ fontSize: 12 }}>시세 기록 수집 중 · 현재가 기준</div>
+                        )}
 
                         {/* 고/저/변동 */}
                         <div className="grid grid-cols-3 gap-3">
@@ -2661,7 +2752,7 @@ const OceanTycoon = () => {
                             { label:'최저가', val: minH.toLocaleString(), color:'text-red-400' },
                             { label:'변동폭', val: (maxH - minH).toLocaleString(), color:'text-slate-300' },
                           ].map(({ label, val, color }) => (
-                            <div key={label} className="rounded-lg px-3 py-2.5 text-center" style={{background:'#0f1e30', border:'1px solid #1e3a5f'}}>
+                            <div key={label} className="harbor-ledger-cell px-3 py-2.5 text-center">
                               <div className="text-xs text-slate-500 mb-1">{label}</div>
                               <div className={`text-base font-bold ${color}`}>{val}</div>
                             </div>
@@ -2669,33 +2760,13 @@ const OceanTycoon = () => {
                         </div>
 
                         {/* 거래 안내 */}
-                        <div className="rounded-lg px-4 py-3 flex items-center justify-between" style={{background:'#0f1e30', border:'1px solid #1e3a5f'}}>
+                        <div className="harbor-ledger-cell px-4 py-3 flex flex-wrap gap-2 items-center justify-between">
                           <span className="text-xs text-slate-400">판매 수수료 {TRADE_FEE_PCT}% · 구매 수수료 없음</span>
                           <div className="flex gap-4 text-sm font-bold">
                             <span className="text-yellow-400">매입 {getBuyTotal(cur2, 1).toLocaleString()}</span>
                             <span className="text-emerald-400">판매 {getSellTotal(cur2, 1, TRADE_FEE_PCT).toLocaleString()}</span>
                           </div>
                         </div>
-
-                        {routeCandidate && (
-                          <div className="rounded-xl px-4 py-3 flex flex-wrap items-center gap-3" style={{background:'#132233', border:'1px solid #d4a57466'}}>
-                            <div className="flex-1 min-w-[220px]">
-                              <div className="text-sm font-bold text-gold">목적지 확인</div>
-                              <div className="text-xs text-slate-400 mt-0.5">
-                                {cur.name} → {port.country} {port.name}
-                                {!routeAccess.unlocked && ` · ${routeAccess.label}`}
-                                {routeCrewCount < 1 && ' · 승무원 필요'}
-                                {routeSamePort && ' · 현재 위치'}
-                              </div>
-                            </div>
-                            <button
-                              onClick={() => chooseDestinationPort(showPortPrice)}
-                              disabled={!canConfirmRoute}
-                              className={`h-11 px-5 game-button-gold-frame rounded-lg font-black text-sm bg-gold text-ocean-dark hover:bg-yellow-300 disabled:bg-slate-800 disabled:text-slate-500 disabled:border-slate-700 border border-yellow-300 inline-flex items-center gap-2 ${tutorialPhase === 'confirm' ? 'animate-pulse ring-2 ring-yellow-100' : ''}`}>
-                              <UiIcon name="compass" className="w-5 h-5" /> 목적지 확정
-                            </button>
-                          </div>
-                        )}
                       </>
                     );
                   })() : (
@@ -2704,7 +2775,7 @@ const OceanTycoon = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </HarborDialog>
         );
       })()}
 
@@ -2741,6 +2812,9 @@ const OceanTycoon = () => {
         const maxSellQty = detail?.owned || 0;
         const buyQty = clampTradeQuantity(tradeQty, maxBuyQty);
         const sellQty = clampTradeQuantity(tradeQty, maxSellQty);
+        const livePrice = detail ? prices[portKey]?.[detail.res] : null;
+        const buyImpact = detail ? applyPlayerTradeImpact(prices, portKey, detail.res, buyQty, 'buy')[portKey]?.[detail.res] : null;
+        const sellImpact = detail ? applyPlayerTradeImpact(prices, portKey, detail.res, sellQty, 'sell')[portKey]?.[detail.res] : null;
         const buyPreview = detail ? getTradePreview({ mode: 'buy', unitPrice: detail.buyP, quantity: buyQty, gold: gs.gold, cargo: cargoN(cur), capacity: st?.capacity || 0 }) : null;
         const sellPreview = detail ? getTradePreview({ mode: 'sell', unitPrice: detail.sellP, quantity: sellQty, gold: gs.gold, cargo: cargoN(cur), capacity: st?.capacity || 0 }) : null;
         const actionHint = detail?.owned > 0 && detail.delta >= 0
@@ -2775,21 +2849,23 @@ const OceanTycoon = () => {
           );
         };
         return (
-          <div key="market-modal" className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/35 backdrop-blur-[1px] p-4" onClick={() => setShowMarket(false)}>
-            <div className="w-[860px] max-w-[96vw] max-h-[92vh] game-modal-frame market-command-panel bg-ocean-dark border border-gold rounded-xl shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
-              <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-gold/25 flex-shrink-0">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-lg font-bold text-gold truncate inline-flex items-center gap-2"><UiIcon name="market-stall" className="w-6 h-6" /> {port.country} {port.name} 거래소</span>
-                    <span className="text-xs px-2 py-1 rounded-full font-bold" style={{background:rs.color+'22', color:rs.color, border:`1px solid ${rs.color}55`}}>{rs.icon} {rs.label}</span>
+          <HarborDialog key="market-modal" label={`${port.name} 거래소`} onClose={() => setShowMarket(false)} className="flex items-center justify-center p-4">
+            <div className="w-[1120px] max-w-[calc(100vw_-_2rem)] max-h-[92vh] game-modal-frame market-command-panel bg-ocean-dark border border-gold rounded-xl shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+              <div className="market-art-header flex items-center justify-between gap-3 px-4 py-3 border-b border-gold/25 flex-shrink-0">
+                <HarborScene region={port.region} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <h2 className="market-heading-title text-lg font-bold text-gold"><UiIcon name="market-stall" className="w-6 h-6" /> {port.country} {port.name} 거래소</h2>
+                    <span className="market-region-badge text-xs px-2 py-1 rounded-full font-bold" style={{background:rs.color+'22', color:rs.color, border:`1px solid ${rs.color}55`}}><PaintedIcon index={PAINTED_PORT_INDEX[port.region]} alt={rs.label} className="w-6 h-6" /> {rs.label}</span>
                   </div>
                   <div className="text-xs text-gray-400 mt-0.5">
                     보유 {gs.gold.toLocaleString()}금 · 화물 {cargoN(cur)}/{st?.capacity} · 상승 {risers}종 · 하락 {fallers}종
                   </div>
                 </div>
-                <button onClick={() => setShowMarket(false)} className="w-10 h-10 rounded-full text-gray-400 hover:text-white hover:bg-white/10 text-xl">✕</button>
+                <button onClick={() => setShowMarket(false)} aria-label="거래소 닫기" title="거래소 닫기" className="market-close w-10 h-10 flex-shrink-0 rounded-full text-gray-400 hover:text-white hover:bg-white/10 text-xl">✕</button>
               </div>
 
+              {arrivalInline && renderArrival(true)}<BeginnerQuestHint progress={gs.beginnerQuest} context="market" steps={[3, 4, 5]} />
               <div className="market-summary-strip">
                 <div className="market-summary-chip"><span>보유 금화</span><b>{gs.gold.toLocaleString()}금</b></div>
                 <div className="market-summary-chip"><span>화물칸</span><b>{cargoN(cur)}/{st?.capacity}</b></div>
@@ -2807,8 +2883,8 @@ const OceanTycoon = () => {
                 </button>
               )}
 
-              <div className="flex flex-row-reverse flex-1 min-h-0 p-4 gap-4 overflow-hidden">
-                <div className="w-72 max-w-[34vw] min-w-[240px] flex-shrink-0 rounded-lg overflow-hidden border border-gold/20 bg-slate-950/60 shadow-inner">
+              <div className="market-command-body flex flex-row-reverse flex-1 min-h-0 p-4 gap-4 overflow-hidden">
+                <div className="market-resource-list w-72 max-w-[34vw] min-w-[240px] flex-shrink-0 rounded-lg overflow-hidden border border-gold/20 bg-slate-950/60 shadow-inner">
                   <div className="px-3 py-2 text-xs font-bold text-gold border-b border-gold/20 bg-ocean-blue/45 flex items-center justify-between">
                     <span>물품 목록</span>
                     <span className="text-[10px] text-emerald-200">거래 가능 우선</span>
@@ -2910,8 +2986,8 @@ const OceanTycoon = () => {
                             </div>
                           </div>
                         </div>
-                        <div className="grid grid-cols-[minmax(0,1fr)_minmax(208px,240px)] gap-3 items-stretch">
-                          <div className="rounded-lg border border-slate-700/70 bg-slate-950/50 p-3">
+                        <div className="market-order-grid grid grid-cols-[minmax(0,1fr)_minmax(208px,240px)] gap-3 items-stretch">
+                          <div className="market-order-quantity rounded-lg border border-slate-700/70 bg-slate-950/50 p-3">
                             <div className="flex items-center justify-between mb-3">
                               <span className="text-sm font-bold text-white">거래 수량</span>
                               <span className="text-xs text-gray-400">적재 {spaceLeft} · 보유 {detail.owned}</span>
@@ -2934,9 +3010,9 @@ const OceanTycoon = () => {
                                 className="h-9 rounded border border-gold/60 text-gold bg-yellow-950/50 hover:bg-yellow-900">최대</button>
                             </div>
                           </div>
-                          <div className="min-w-0 grid grid-rows-2 gap-3">
+                          <div className="market-order-actions min-w-0 grid grid-rows-2 gap-3">
                             <button onClick={() => doBuy(detail.res, buyQty)} disabled={buyQty < 1}
-                              className="game-button-gold-frame rounded-lg border border-yellow-500 bg-yellow-600 text-ocean-dark hover:bg-yellow-400 disabled:bg-gray-800 disabled:text-gray-600 disabled:border-gray-700 p-3 text-left relative overflow-hidden">
+                              data-guide-target="buy-cargo" className="market-order-buy game-button-gold-frame rounded-lg border border-yellow-500 bg-yellow-600 text-ocean-dark hover:bg-yellow-400 disabled:bg-gray-800 disabled:text-gray-600 disabled:border-gray-700 p-3 text-left relative overflow-hidden">
                               {tradeDone?.type === 'buy' && (
                                 <div className="absolute inset-0 flex items-center justify-center bg-yellow-400 text-ocean-dark font-black text-base rounded-lg z-10">✓ 완료!</div>
                               )}
@@ -2944,9 +3020,10 @@ const OceanTycoon = () => {
                               <div className="text-xs font-bold opacity-80">매입 {buyQty}개</div>
                               <div className="text-lg font-black">{(detail.buyP * buyQty).toLocaleString()}금</div>
                               <div className="text-[11px] opacity-80">단가 {detail.buyP.toLocaleString()}금</div>
+                              {buyQty > 0 && livePrice != null && buyImpact != null && <div className="text-[11px]">거래 후 기준 시세 {livePrice.toLocaleString()} → {buyImpact.toLocaleString()}금</div>}
                             </button>
                             <button onClick={() => doSell(detail.res, sellQty)} disabled={sellQty < 1}
-                              className="game-button-ocean-frame rounded-lg border border-green-500 bg-green-700 text-white hover:bg-green-500 disabled:bg-gray-800 disabled:text-gray-600 disabled:border-gray-700 p-3 text-left relative overflow-hidden">
+                              className="market-order-sell game-button-ocean-frame rounded-lg border border-green-500 bg-green-700 text-white hover:bg-green-500 disabled:bg-gray-800 disabled:text-gray-600 disabled:border-gray-700 p-3 text-left relative overflow-hidden">
                               {tradeDone?.type === 'sell' && (
                                 <div className="absolute inset-0 flex items-center justify-center bg-green-400 text-ocean-dark font-black text-base rounded-lg z-10">✓ 완료!</div>
                               )}
@@ -2954,6 +3031,7 @@ const OceanTycoon = () => {
                               <div className="text-xs font-bold opacity-80">판매 {sellQty}개</div>
                               <div className="text-lg font-black">{(detail.sellP * sellQty).toLocaleString()}금</div>
                               <div className="text-[11px] opacity-80">단가 {detail.sellP.toLocaleString()}금</div>
+                              {sellQty > 0 && livePrice != null && sellImpact != null && <div className="text-[11px]">거래 후 기준 시세 {livePrice.toLocaleString()} → {sellImpact.toLocaleString()}금</div>}
                             </button>
                           </div>
                         </div>
@@ -2965,7 +3043,7 @@ const OceanTycoon = () => {
 
               <div className="px-4 py-3 border-t border-gold/20 flex-shrink-0 flex flex-wrap gap-2 bg-black/10">
                 {cargoN(cur) > 0 && (
-                  <button onClick={() => Object.entries(cur.cargo).forEach(([r,n]) => doSell(r,n))}
+                  <button data-guide-target="sell-all" onClick={() => Object.entries(cur.cargo).forEach(([r,n]) => doSell(r,n))}
                     className="h-10 px-4 rounded font-bold bg-green-800 hover:bg-green-600 text-green-100 border border-green-600">
                     전체 판매 ({cargoSellTotal(cur, portKey).toLocaleString()}금)
                   </button>
@@ -2974,7 +3052,7 @@ const OceanTycoon = () => {
                 <button onClick={doRepair} className="h-10 px-4 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-600 inline-flex items-center gap-2"><UiIcon name="repair-hammer" className="w-5 h-5" /> 수리 ({Math.floor((100-(cur?.hull??100))*5)}금)</button>
               </div>
             </div>
-          </div>
+          </HarborDialog>
         );
       })()}
 
@@ -3004,7 +3082,7 @@ const OceanTycoon = () => {
             return (
               <div className="px-3 py-1.5 border-b border-gold/20 flex-shrink-0 flex items-center gap-2 bg-green-950/40">
                 <span className="text-[10px] text-gray-500">추천 판매</span>
-                <span className="text-sm">{RESOURCES[best.r]?.icon}</span>
+                <ResourceIcon res={best.r} className="w-7 h-7" />
                 <span className="text-xs font-bold text-white">{best.r}</span>
                 <span className="text-xs text-green-400 font-bold ml-auto">{best.p.toLocaleString()}금/개</span>
                 <span className="text-[10px] text-green-600">× {best.n} = {(best.p * best.n).toLocaleString()}금</span>
@@ -3037,7 +3115,7 @@ const OceanTycoon = () => {
                   <div key={r} className="flex items-center gap-1 py-1 border-b border-gray-800 last:border-0 opacity-50 cursor-pointer group"
                     title={`누적 ${TIER_LABEL[tier]} 판매 시 해금`}>
                     <div className="flex items-center gap-1 flex-1 min-w-0">
-                      <span className="text-sm">{icon}</span>
+                      <ResourceIcon res={r} className="w-7 h-7" />
                       <span className="text-xs text-gray-500 truncate">{r}</span>
                       <span className="text-xs text-gray-600">🔒</span>
                     </div>
@@ -3049,7 +3127,7 @@ const OceanTycoon = () => {
                 <div key={r} className="py-1 border-b border-gray-800 last:border-0">
                   {/* 자원 이름 + 가격 */}
                   <div className="flex items-center gap-1 mb-0.5">
-                    <span className="text-sm">{icon}</span>
+                    <ResourceIcon res={r} className="w-7 h-7" />
                     <span className="text-xs font-bold text-gray-200 flex-1">{r}{isNative && <span className="text-[9px] text-emerald-500 ml-1">★지역</span>}</span>
                     <span className="text-[10px] text-yellow-400">매입 {buyP.toLocaleString()}</span>
                     <span className="text-[10px] text-gray-500 mx-1">·</span>
@@ -3107,7 +3185,7 @@ const OceanTycoon = () => {
       {/* 정보 팝업 (루트 레벨) */}
       {showInfo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setShowInfo(false)}>
-        <div className="w-80 max-h-[85vh] bg-ocean-dark border border-blue-500 rounded-xl shadow-2xl flex flex-col" onClick={e => e.stopPropagation()}>
+        <div className="game-modal-frame w-80 max-h-[85vh] bg-ocean-dark border border-blue-500 rounded-xl shadow-2xl flex flex-col" onClick={e => e.stopPropagation()}>
           <div className="flex items-center justify-between px-3 py-2 border-b border-blue-500 flex-shrink-0">
             <div>
               <span className="text-sm font-bold text-blue-300">📰 국제 정보 시장</span>
@@ -3116,23 +3194,41 @@ const OceanTycoon = () => {
             <button onClick={() => setShowInfo(false)} className="text-gray-400 hover:text-gold">✕</button>
           </div>
           <div className="overflow-y-auto flex-1 p-2">
+            <BeginnerQuestHint progress={gs.beginnerQuest} steps={[4, 5]} />
+            {!gs.beginnerQuest?.guidanceHidden && gs.beginnerQuest?.step === 4 && gs.gold < 300 && <p className="beginner-context-hint">항해사 · 첫 소문은 300금이에요. 지금은 거래로 자금을 더 모으거나, 별도 자금의 정보 거래 연습을 해보세요.</p>}
+            {!gs.beginnerQuest?.guidanceHidden && gs.beginnerQuest?.step === 5 && (() => {
+              const prediction = gs.predictions.filter(item => !item.applied).at(-1);
+              return prediction && <p className="beginner-context-hint">항해사 · {prediction.targetPortName}의 {prediction.resource} {prediction.direction === 'up' ? '상승' : '하락'} 예상이군요. 신뢰도 {Math.round(prediction.accuracy * 100)}%이니 현재 시세와 비교하고, 믿거나 의심하는 이유를 적어보세요. 적중은 보장되지 않아요.</p>;
+            })()}
+            <TradePracticePanel state={gs.tradePractice}
+              onChange={tradePractice => setGs(prev => ({ ...prev, tradePractice }))}
+              onAction={event => setGs(prev => ({ ...prev, tradePractice: advanceTradePractice(prev.tradePractice, event) }))}
+              onSave={saveGame} />
             <div className="mb-2 rounded-lg border border-cyan-700/70 bg-cyan-950/35 px-3 py-2 text-xs text-cyan-100">
               <div className="flex justify-between font-bold"><span>정보망 Lv.{infoNetworkLevel}</span><span>적중 {predictionHits}회 · 정보비용 -{Math.round(infoNetworkDiscount * 100)}%</span></div>
               <div className="mt-1 text-cyan-300">예측 적중 3회마다 정보망이 성장하고, 더 많은 선단을 운용할 준비가 빨라집니다.</div>
             </div>
             <div className="mb-2 rounded-lg border border-amber-700/70 bg-amber-950/30 px-3 py-2 text-xs">
               <div className="font-bold text-amber-200">거래 판단 기록</div>
-              <textarea value={tradeThesis} onChange={e => setTradeThesis(e.target.value)} maxLength={120} placeholder="예: 리스본 향신료 상승 예상, 내부 정보 신뢰도 72% 근거" className="mt-1 w-full resize-none rounded border border-amber-900 bg-black/35 p-2 text-gray-200 outline-none" rows={2} />
-              <button disabled={!tradeThesis.trim()} onClick={() => { setGs(prev => ({ ...prev, decisionJournal: [...(prev.decisionJournal || []), createDecisionEntry(tradeThesis, prev.predictions)].slice(-20) })); setTradeThesis(''); }} className="mt-1 w-full rounded bg-amber-800 py-1 font-bold text-amber-100 disabled:opacity-40">현재 예측과 투자 이유 저장</button>
+              <textarea data-guide-target="reason" value={tradeThesis} onChange={e => setTradeThesis(e.target.value)} maxLength={120} placeholder="예: 리스본 향신료 상승 예상, 내부 정보 신뢰도 72% 근거" className="mt-1 w-full resize-none rounded border border-amber-900 bg-black/35 p-2 text-gray-200 outline-none" rows={2} />
+              <button disabled={!tradeThesis.trim()} onClick={() => { setGs(prev => ({ ...updateBeginnerQuest(prev, { type: 'reason' }), decisionJournal: [...(prev.decisionJournal || []), createDecisionEntry(tradeThesis, prev.predictions)].slice(-20) })); setTradeThesis(''); }} className="mt-1 w-full rounded bg-amber-800 py-1 font-bold text-amber-100 disabled:opacity-40">현재 예측과 투자 이유 저장</button>
               {(gs.decisionJournal || []).length > 0 && (
                 <div className="mt-2 grid gap-1" aria-label="최근 투자 판단 검토">
                   {[...(gs.decisionJournal || [])].slice(-3).reverse().map(entry => {
                     const review = reviewDecision(entry, gs.predictions);
+                    const proof = describePredictionEvidence(entry, gs.predictions);
                     const tone = review.state === 'hit' ? 'text-emerald-300' : review.state === 'miss' ? 'text-red-300' : review.state === 'pending' ? 'text-amber-200' : 'text-gray-400';
                     return (
                       <div key={entry.id} className="rounded border border-amber-900/70 bg-black/25 px-2 py-1.5">
                         <div className="line-clamp-2 text-[10px] text-gray-200">{entry.text}</div>
                         <div className={`mt-0.5 text-[10px] font-bold ${tone}`}>{review.label}</div>
+                        {proof.rows.map(row => (
+                          <div key={row.key} className="mt-1 break-words text-[11px] leading-snug text-gray-300">
+                            <div>{row.market}</div>
+                            <div className="text-amber-100/80">{row.sale}</div>
+                          </div>
+                        ))}
+                        {proof.unknown > 0 && <div className="mt-1 text-[11px] leading-snug text-gray-500">{proof.unknown}건은 과거·무료·비용 미상이라 시세 기록 없음</div>}
                       </div>
                     );
                   })}
@@ -3172,14 +3268,15 @@ const OceanTycoon = () => {
                 {orderPredictionsForDecision(gs.predictions).map(pred => {
                   const isPending = !pred.applied;
                   const turns = pred.turnsRemaining ?? 0;
+                  const age = getInformationAge(pred);
                   const conflict = getPredictionConflict(pred, gs.predictions);
                   return (
                   <div key={pred.id} className={`rounded px-2 py-2 mb-1.5 text-xs ${isPending ? conflict.hasConflict ? 'bg-amber-950/35 border border-amber-600' : 'bg-gray-900 border border-gray-700' : 'bg-ocean-dark opacity-70'}`}>
                     <div className="flex justify-between items-start mb-0.5">
                       <span className="flex items-center gap-1 font-bold">
-                        {RESOURCES[pred.resource]?.icon}
+                        <ResourceIcon res={pred.resource} className="w-7 h-7" />
                         <span className="text-white">{pred.resource}</span>
-                        {pred.infoId==='rumor'&&isPending&&<span className="text-gray-600 font-normal">무료</span>}
+                        {isPending && pred.paidCost != null && <span className="text-gray-400 font-normal">{pred.paidCost === 0 ? '무료 입수' : `정보값 ${pred.paidCost.toLocaleString()}금`}</span>}
                       </span>
                       <span className={pred.hit===null?'text-gray-400':pred.hit?'text-green-400':'text-red-400'}>
                         {pred.hit===null?'⏳':pred.hit?'✅':'❌'} {pred.targetPortName}
@@ -3204,6 +3301,7 @@ const OceanTycoon = () => {
                       <span>출처 {pred.sourceName || PORT_INFO.find(info => info.id === pred.infoId)?.name || '시장 소문'}</span>
                       <span>신뢰도 {pred.confidenceLabel || (pred.accuracy >= 0.7 ? '높음' : pred.accuracy >= 0.5 ? '보통' : '낮음')} {Math.round((pred.accuracy || 0) * 100)}%</span>
                       <span>입수 {pred.boughtAt || '미상'}</span>
+                      {age != null && <span className="text-amber-200">{age === 0 ? '새 정보' : `입수 후 ${age}턴 경과`}</span>}
                       <span>{isPending ? `유효 ${turns}턴` : pred.hit ? '예측 적중' : '예측 실패'}</span>
                     </div>
                   </div>
@@ -3217,76 +3315,64 @@ const OceanTycoon = () => {
 
       {/* 판매 모달 — 시장으로 통합됨 */}
 
-      {/* 헤더 */}
-      <div className="flex items-center gap-3 px-4 py-2 border-b border-gold border-opacity-30 flex-shrink-0">
-        <div className="flex-shrink-0">
-          <img src={pioneerWordmarkUrl} alt="PIONEER" className="h-8" />
-          <img src={pioneerSubtitleUrl} alt="항해와 정보의 시대" className="h-3.5 mt-0.5" />
+      {/* 자주 쓰는 조작만 남긴 항해 HUD */}
+      <header className="pioneer-topbar voyage-topbar">
+        <img src={pioneerWordmarkUrl} alt="Pioneer" className="voyage-brand" />
+        <div className="voyage-funds" aria-label="보유 자산">
+          <CurrencyPill type="gold" value={gs.gold} compact />
+          <CurrencyPill type="gem" value={gs.gems} compact />
         </div>
-        <div className="ml-auto nautical-hud bg-ocean-dark rounded-lg p-2 border border-gold flex flex-wrap justify-end gap-2 items-center min-w-0 max-w-[calc(100vw-230px)]">
-          <div className="text-right">
-            <CurrencyPill type="gold" value={gs.gold} label="금" />
-            <div className="text-xs text-gray-400 mt-1">시세: <span className="text-yellow-300">{fmt(nextUpd)}</span> · 사건: <span className="text-orange-300">{fmt(nextMarketEvent)}</span></div>
-          </div>
-          {nextUnlockProgress && (
-            <div className="border-l border-gold pl-3 min-w-[180px] max-w-[240px]">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-black text-cyan-100">
-                <span className="truncate">다음 항로: {nextUnlockProgress.port.name}</span>
-                <span className="text-cyan-300">{nextUnlockProgress.pct}%</span>
-              </div>
-              <div className="mt-1 h-1.5 rounded-full bg-black/45 overflow-hidden border border-cyan-900/60">
-                <div
-                  className="h-full rounded-full bg-cyan-300 transition-all"
-                  style={{ width: `${nextUnlockProgress.pct}%` }}
-                />
-              </div>
-              <div className="mt-0.5 text-[10px] text-gray-500 truncate">
-                누적 판매 {nextUnlockProgress.remaining.toLocaleString()}금 더 필요
-              </div>
-            </div>
-          )}
-          <div className="border-l border-gold pl-3">
-            <div className={`text-sm font-bold ${gs.taxLevel >= 15 ? 'text-red-400' : 'text-orange-300'}`}>
-              {gs.taxExemptNext ? '🛡️ 면제 예약' : `🏛️ ${nextTaxAmount.toLocaleString()}금`}
-            </div>
-            <div className="text-xs text-gray-500 flex items-center gap-1">
-              <span>Lv.{gs.taxLevel} — {fmt(nextTax)}</span>
-              {!gs.taxExemptNext && <button onClick={exemptTax} className="inline-flex items-center hover:brightness-125" title="보석으로 다음 세금 1회 면제"><CurrencyPill type="gem" value={2+(gs.taxExemptCount||0)} compact /></button>}
-            </div>
-          </div>
-          <div className="border-l border-gold pl-3 text-center">
-            <CurrencyPill type="gem" value={gs.gems} label="보석" />
-          </div>
-          <button onClick={() => setShowAllCrew(true)} className="border-l border-gold pl-2 text-xs text-gray-300 hover:text-gold whitespace-nowrap flex flex-col items-center">
-            <img src={hudCrewUrl} alt="승무원" className="w-5 h-5 mb-0.5" />
-            <span>승무원</span><span className="text-gray-500">{gs.crew.length}명</span>
-          </button>
-          <button onClick={() => setShowDailyGoals(true)} className="border-l border-gold pl-2 text-xs text-gray-300 hover:text-yellow-400 whitespace-nowrap relative flex flex-col items-center">
-            <img src={hudDailyUrl} alt="일일목표" className="w-5 h-5 mb-0.5" />
-            <span>일일목표</span>
-            <span className="text-gray-500">{dailyGoals.filter(g=>g.completed).length}/{dailyGoals.length}완료</span>
-            {dailyGoals.some(g=>g.completed) && <span className="absolute -top-1 -right-1 w-3 h-3 bg-yellow-400 rounded-full animate-pulse"/>}
-          </button>
-          <button onClick={() => setShowQuests(true)} className="border-l border-gold pl-2 text-xs text-gray-300 hover:text-gold whitespace-nowrap relative flex flex-col items-center">
-            <img src={hudQuestUrl} alt="퀘스트" className="w-5 h-5 mb-0.5" />
-            <span>퀘스트</span><span className="text-gray-500">{gs.activeQuests.length}/3</span>
-            {completedQuests > 0 && <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full animate-pulse"/>}
-          </button>
-          <button onClick={saveGame} className="border-l border-gold pl-2 text-xs text-gray-300 hover:text-gold whitespace-nowrap flex flex-col items-center">
-            <img src={hudSaveUrl} alt="저장" className="w-5 h-5 mb-0.5" />
-            <span>저장</span><span className="text-gray-600">{lastSaved || '—'}</span>
-          </button>
-          <button onClick={() => setIntroSlide(0)} className="border-l border-gold pl-2 text-xs text-gray-400 hover:text-gold flex flex-col items-center">
-            <img src={hudHelpUrl} alt="도움말" className="w-5 h-5" />
-          </button>
+        <div className="voyage-clocks" aria-label="시장 갱신 시간">
+          <span>시세 <b>{fmt(nextUpd)}</b></span>
+          <span>사건 <b>{fmt(nextMarketEvent)}</b></span>
         </div>
-      </div>
+        <nav className="voyage-tools" aria-label="항해 메뉴">
+          <button className="voyage-tool voyage-market" aria-label={atPort ? '시장' : '시장 · 정박 필요'} disabled={!atPort || cur?.isMoving} title={atPort ? '선택한 배의 정박 항구에서 거래' : '시장 거래는 항구 정박 후 이용할 수 있습니다'} onClick={() => { setShowInfo(false); setShowPortPrice(null); setShowMarket(true); }} data-guide-target="market"><UiIcon name="gold-coin" className="w-5 h-5" />{atPort ? '시장' : '시장 · 정박 필요'}</button>
+          <button className="voyage-tool" aria-label="항로" aria-pressed={routeMode} onClick={() => { setShowInfo(false); setShowMarket(false); setRouteMode(true); setShowPortPrice(null); }} data-guide-target="route"><UiIcon name="compass" className="w-5 h-5" />항로</button>
+          <button className="voyage-tool" data-guide-target="information" aria-pressed={showInfo} onClick={() => { setShowInfo(value => !value); setShowLedger(false); }}>정보 시장</button>
+          <button className="voyage-tool" aria-expanded={showLedger} aria-controls="captain-ledger" onClick={() => setShowLedger(value => !value)}>항해 수첩</button>
+          <button className="voyage-tool" onClick={() => setShowAllCrew(true)}>승무원</button>
+          <button className="voyage-tool" onClick={() => setShowQuests(true)}>퀘스트</button>
+          <button className="voyage-tool" onClick={() => setShowDailyGoals(true)}>일일 목표</button>
+          <button className="voyage-tool" disabled={!atPort || cur?.isMoving} title={atPort ? '현재 항구의 선박 구입' : '조선소는 항구 정박 후 이용할 수 있습니다'} onClick={() => setShipGalleryMode('buy')}>조선소</button>
+          <button className="voyage-tool voyage-save" aria-label="게임 저장" onClick={saveGame} title={lastSaved ? '마지막 저장 '+lastSaved : '현재 항해 저장'}>저장</button>
+        </nav>
+        {showLedger && <aside id="captain-ledger" aria-label="항해 수첩" className="captain-ledger" onKeyDown={event => { if (event.key === 'Escape') setShowLedger(false); }}>
+          <div className="ledger-heading"><strong>항해 수첩</strong><button onClick={() => setShowLedger(false)} aria-label="수첩 닫기">닫기</button></div>
+          <div className="ledger-line ledger-section"><span>시세 갱신 {fmt(nextUpd)}</span><span>시장 사건 {fmt(nextMarketEvent)}</span></div>
+          {nextUnlockProgress && <div className="ledger-section">
+            <div className="ledger-line"><span>다음 항로 · {nextUnlockProgress.port.name}</span><b>{nextUnlockProgress.pct}%</b></div>
+            <progress aria-label="다음 항로 해금" value={nextUnlockProgress.pct} max={100} />
+            <p>누적 판매 {nextUnlockProgress.remaining.toLocaleString()}금 더 필요</p>
+          </div>}
+          <div className="ledger-section">
+            <div className="ledger-line"><span>다음 세금 · Lv.{gs.taxLevel}</span><b>{gs.taxExemptNext ? '면제 예약' : nextTaxAmount.toLocaleString()+'금'}</b></div>
+            <div className="ledger-line"><span>{fmt(nextTax)} 후 부과</span>{!gs.taxExemptNext && <button onClick={exemptTax} title="보석으로 다음 세금 1회 면제">다음 세금 면제 <CurrencyPill type="gem" value={2+(gs.taxExemptCount||0)} compact /></button>}</div>
+          </div>
+          <div className="ledger-links">
+            <button onClick={() => { setShowAllCrew(true); setShowLedger(false); }}><PaintedIcon index={10} alt="" className="w-6 h-6" />승무원 <b>{gs.crew.length}명</b></button>
+            <button onClick={() => { setShowDailyGoals(true); setShowLedger(false); }}><PaintedIcon index={13} alt="" className="w-6 h-6" />일일 목표 <b>{dailyGoals.filter(g=>g.completed).length}/{dailyGoals.length}{dailyGoals.some(g=>g.completed) ? ' · 보상 확인' : ''}</b></button>
+            <button onClick={() => { setShowQuests(true); setShowLedger(false); }}><PaintedIcon index={11} alt="" className="w-6 h-6" />퀘스트 <b>{gs.activeQuests.length}/3{completedQuests ? ' · 완료 '+completedQuests : ''}</b></button>
+            <button onClick={() => { setGs(prev => ({ ...prev, beginnerQuest: { ...(prev.beginnerQuest || { step: 0 }), guidanceHidden: false } })); setMarcoTalkRequest(value => value + 1); setShowLedger(false); }}>항해사와 대화</button>
+          </div>
+          <p className="ledger-save-status">마지막 저장 · {lastSaved || '이번 접속에서 저장 전'}</p>
+        </aside>}
+      </header>
 
       {/* 본문 */}
-      <div className="flex flex-1 min-h-0 gap-2 p-2 overflow-hidden">
+      <div className="pioneer-play-layout flex flex-1 min-h-0 gap-2 p-2 overflow-hidden">
         {/* 지도 */}
-        <div className="flex-1 flex flex-col min-w-0 min-h-0">
+        <div className="pioneer-map-column flex-1 flex flex-col min-w-0 min-h-0">
+          {!DEMO_MODE && (() => {
+            const progress = gs.beginnerQuest || { step: 0 };
+            return <BeginnerQuestCard paused={paused} progress={progress} talkRequest={marcoTalkRequest} enabled={saveDecided} surfaceKey={`${showMarket}:${!!showPortPrice}:${showInfo}`}
+              ports={['lisbon', 'london', 'antwerp'].filter(key => key !== portKey).map(key => ({ key, name: PORTS[key].name }))}
+              onPort={key => { setShowMarket(false); setRouteMode(true); setSelectedPortRes('양털'); setShowPortPrice(key); }}
+              onSave={saveGame}
+              />;
+          })()}
           {(() => {
+            if (!DEMO_MODE) return null;
             const colorMap = {
               select:  'border-blue-400 bg-blue-950',
               depart:  'border-blue-400 bg-blue-950',
@@ -3325,19 +3411,14 @@ const OceanTycoon = () => {
                       onClick={() => {
                         const turning = !followShip;
                         setFollowShip(turning);
-                        if (turning && cur?.isMoving && mapRef.current) {
-                          const el = mapRef.current;
-                          const W = el.clientWidth, H = el.clientHeight, zoom = 5;
-                          const { x, y } = clampXY(W / 2 - (cur.x / 100) * W * zoom, H / 2 - (cur.y / 100) * H * zoom, zoom);
-                          setMapView({ zoom, x, y });
-                        }
+
                       }}
                       className={`mt-1.5 px-3 py-1 rounded text-xs font-bold border transition-all
                         ${followShip
                           ? 'bg-yellow-500 text-gray-900 border-yellow-300 animate-pulse'
                           : 'bg-indigo-700 text-indigo-100 border-indigo-400 hover:bg-indigo-600'}`}
                     >
-                      📍 {followShip ? '추적 중 — 클릭해서 해제' : '배 추적 켜기 (5배 줌)'}
+                      📍 {followShip ? '추적 중 — 클릭해서 해제' : '부드러운 배 추적 켜기'}
                     </button>
                   )}
                 </div>
@@ -3347,48 +3428,43 @@ const OceanTycoon = () => {
               </div>
             );
           })()}
-          <div className="flex justify-between items-center gap-2 mb-1 min-w-0">
-            <span className="text-sm font-bold text-gold">🗺️ 세계 항해도 <span className="text-xs text-gray-500 font-normal">({Object.keys(PORTS).length}개 항구 | {mapView.zoom.toFixed(1)}x)</span></span>
-            <div className="flex gap-1 items-center flex-shrink-0">
-              <button onClick={() => zoomAt(1.5)} className="px-2 py-0.5 bg-ocean-dark border border-gold text-gold text-xs rounded">＋</button>
-              <button onClick={() => zoomAt(1 / 1.5)} className="px-2 py-0.5 bg-ocean-dark border border-gold text-gold text-xs rounded">－</button>
-              <button onClick={() => setMapView(DEFAULT_MAP_VIEW)} className="px-2 py-0.5 bg-ocean-dark border border-gold text-gold text-xs rounded">⊡</button>
+          <div className="voyage-map-toolbar voyage-map-toolbar-refined flex justify-between items-center gap-2 mb-1 min-w-0">
+            <span className="voyage-map-title text-sm font-bold text-gold"><VoyageControlIcon name="chart" /> 세계 항해도 <span className="text-xs text-gray-500 font-normal">({Object.keys(PORTS).length}개 항구 | {mapView.zoom.toFixed(1)}x)</span></span>
+            <div className="voyage-map-controls">
+              <div className="voyage-zoom-group" role="group" aria-label="지도 확대 축소">
+                <button onClick={() => zoomAt(1.5)} aria-label="지도 확대" title="지도 확대" className="voyage-map-control"><VoyageControlIcon name="plus" /></button>
+                <button onClick={() => zoomAt(1 / 1.5)} aria-label="지도 축소" title="지도 축소" className="voyage-map-control"><VoyageControlIcon name="minus" /></button>
+                <button onClick={() => { setFollowShip(false); setMapView(DEFAULT_MAP_VIEW); }} aria-label="지도 기본 보기" title="지도 기본 보기" className="voyage-map-control"><VoyageControlIcon name="reset" /></button>
+              </div>
               <button
                 onClick={() => {
                   const turning = !followShip;
                   setFollowShip(turning);
-                  if (turning && cur?.isMoving && mapRef.current) {
-                    const el = mapRef.current;
-                    const W = el.clientWidth, H = el.clientHeight, zoom = 5;
-                    const { x, y } = clampXY(W / 2 - (cur.x / 100) * W * zoom, H / 2 - (cur.y / 100) * H * zoom, zoom);
-                    setMapView({ zoom, x, y });
-                  }
+
                 }}
                 disabled={!cur?.isMoving}
-                title={followShip ? '추적 해제' : '배 추적 (5배 줌인)'}
-                className={`px-2 py-0.5 rounded text-xs font-bold border ml-1 transition-all
-                  ${followShip
-                    ? 'bg-yellow-500 text-gray-900 border-yellow-300 animate-pulse'
-                    : cur?.isMoving
-                      ? 'bg-ocean-dark border-blue-400 text-blue-300 hover:bg-blue-900'
-                      : 'bg-ocean-dark border-gray-700 text-gray-600 opacity-50 cursor-not-allowed'}`}
+                aria-label="배 추적"
+                aria-pressed={followShip}
+                title={followShip ? '추적 해제' : '부드러운 배 추적 (넓게 보기)'}
+                className="voyage-map-control voyage-follow-toggle transition-colors"
               >
-                📍 {followShip ? '추적 중' : '추적'}
+                <VoyageControlIcon name="follow" /> 추적
               </button>
-              <button onClick={() => setPaused(p => !p)} className={`px-2 py-0.5 rounded text-xs font-bold ml-1 ${paused?'bg-gold text-ocean-dark':'bg-ocean-light text-gold'}`}>{paused?'▶':'⏸'}</button>
+              <button onClick={() => setPaused(p => !p)} aria-label="일시정지" aria-pressed={paused} title={paused ? '항해 재개' : '일시정지'}
+                className="voyage-map-control voyage-pause-toggle"><VoyageControlIcon name={paused ? 'play' : 'pause'} /></button>
             </div>
           </div>
 
           {cur && (
-            <div className="mb-1 game-panel-frame rounded-lg border border-gold/40 px-3 py-2 flex items-center gap-3 flex-shrink-0 overflow-hidden">
-              <div className="min-w-[132px] flex items-center gap-2">
+            <div className="selected-vessel-strip game-panel-frame flex items-center gap-3 flex-shrink-0 overflow-hidden">
+              <button className="selected-vessel-name min-w-0 flex items-center gap-2" onClick={() => { setTab('cargo'); }} aria-label="선택한 배와 화물 상세">
                 <ShipIcon type={cur.type} className="w-7 h-7" />
                 <div className="min-w-0">
                   <div className="text-xs font-black text-gold truncate">{cur.name}</div>
                   <div className="text-[11px] text-gray-400">{cur.isMoving ? `항해 ${Math.round(journeyProgress(cur))}%` : atPort ? `${PORTS[portKey]?.name || '정박'} 정박` : '대기 중'}</div>
                 </div>
-              </div>
-              <div className="flex items-center gap-1 min-w-0 flex-1 overflow-hidden">
+              </button>
+              <div className="selected-vessel-cargo flex items-center gap-1 min-w-0 flex-1 overflow-hidden">
                 {Object.entries(cur.cargo).length === 0 ? (
                   <span className="text-xs text-gray-500">화물 없음</span>
                 ) : (
@@ -3406,7 +3482,7 @@ const OceanTycoon = () => {
                 <div className="w-20 bg-gray-800 rounded-full h-1.5 hidden sm:block"><div className="bg-gold rounded-full h-1.5" style={{width:`${Math.min(100,cargoN(cur)/(st?.capacity||1)*100)}%`}}/></div>
                 {atPort && !cur.isMoving && (
                   <button onClick={() => { setShowPortPrice(null); setSelectedPortRes(null); setShowMarket(true); }}
-                    className="h-9 px-3 rounded-lg text-xs font-black bg-green-700 hover:bg-green-500 text-white border border-green-500 inline-flex items-center gap-1.5">
+                    className="market-open-command h-9 px-3 text-xs font-bold inline-flex items-center gap-1.5">
                     <UiIcon name="market-stall" className="w-4 h-4" /> 시장
                   </button>
                 )}
@@ -3415,24 +3491,27 @@ const OceanTycoon = () => {
           )}
 
           <div className="flex-1 relative min-h-0">
-            {/* 지도 버튼 — overflow-hidden 바깥에 배치해 모달 위에 표시 */}
-            <div className="absolute top-2 right-2 z-[60] flex flex-col gap-1 pointer-events-auto max-w-[112px]">
-              {atPort && !cur?.isMoving && <button onClick={() => { setShowPortPrice(null); setSelectedPortRes(null); setShowMarket(p => !p); }} className={`px-3 py-1.5 font-bold text-xs rounded-lg shadow-lg inline-flex items-center gap-1.5 ${showMarket?'bg-ocean-dark text-gold border border-gold':'bg-gold text-ocean-dark hover:bg-yellow-300'} ${(tutorialPhase==='sell'||tutorialPhase==='buy')&&!showMarket?'ring-2 ring-white animate-pulse':''}`}>{showMarket?'✕ 시장':<><UiIcon name="market-stall" className="w-4 h-4" /> 시장</>}</button>}
-              <button onClick={() => setShowInfo(p => !p)} className={`px-3 py-1.5 font-bold text-xs rounded-lg shadow-lg ${showInfo?'bg-ocean-dark text-blue-300 border border-blue-500':'bg-blue-800 text-blue-200 hover:bg-blue-700 border border-blue-600'}`}>{showInfo?'✕ 정보':'📰 정보'}</button>
-            </div>
             <div ref={mapRef} className={`absolute inset-0 rounded border-2 border-gold overflow-hidden ocean-map ${st?.weatherId === 'rainy' || st?.weatherId === 'roughsea' ? 'brightness-90' : st?.weatherId === 'sunny' || st?.weatherId === 'fairwind' ? 'brightness-110' : ''}`}
               style={{ cursor: grabbing?'grabbing':routeMode?'crosshair':'grab', touchAction:'none' }}
               onPointerDown={onPtrDown} onPointerMove={onPtrMove} onPointerUp={onPtrUp}
               onPointerLeave={(e) => { if (e.buttons === 0 && e.pointerType === 'mouse') onPtrUp(e); }}>
+              {cur?.isMoving && !routeMode && (() => {
+                const destination = getNearestPortKey({x:cur.destinationX ?? cur.targetX,y:cur.destinationY ?? cur.targetY},PORT_LOCATIONS);
+                return <aside className="voyage-passage" aria-label="현재 항해">
+                  <div><strong>{cur.name}</strong><span>{paused ? '일시정지' : '항해 중'} · {Math.round(journeyProgress(cur))}%</span></div>
+                  <p className="passage-destination">{destination ? PORTS[destination].name+' 향하는 중' : '다음 항로로 이동 중'}</p><div className="passage-facts"><span>{paused ? '예상 시간 정지' : '도착 예상 '+eta(cur)}</span><span>화물 {cargoN(cur)}개</span><span>{WEATHER_TYPES[st?.weatherId]?.name || '바다의 날씨'}</span></div>
+                  <progress aria-label="항해 진행" value={journeyProgress(cur)} max="100" />
+                </aside>;
+              })()}
               {routeMode && <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-gold text-ocean-dark px-4 py-1 rounded-full text-xs font-bold animate-pulse pointer-events-none whitespace-nowrap shadow-lg">🎯 항구 시세 확인 후 목적지 확정</div>}
 
               {/* ── 맵 레이어 시스템 (모든 오브젝트를 스크린 좌표로 직접 배치) ──
                   카메라: mapView = { x, y, zoom }
                   월드→스크린: sx = x + (wx/100)*W*zoom, sy = y + (wy/100)*H*zoom
-                  CSS scale() 미사용 → 줌 화질 저하 없음, 드래그 시 오브젝트 흔들림 없음 */}
+                  화면 해상도로 레이어를 다시 그림. 육지 원본 PNG의 확대 한계는 별도 개선 항목. */}
               {(() => {
-                const W = mapRef.current?.clientWidth  || 600;
-                const H = mapRef.current?.clientHeight || 400;
+                const W = mapSize.width;
+                const H = mapSize.height;
                 const { x: vx, y: vy, zoom } = mapView;
                 const ws = (wx, wy) => ({ sx: Math.round(vx + (wx/100)*W*zoom), sy: Math.round(vy + (wy/100)*H*zoom) });
                 const routeD = (points) => points.map((pt, idx) => {
@@ -3442,7 +3521,7 @@ const OceanTycoon = () => {
                 const layoutPorts = relaxVisibleMapPoints({
                   width: W,
                   height: H,
-                  minDist: 52,
+                  minDist: 88,
                   margin: 80,
                   items: Object.entries(PORTS).map(([k, p]) => ({ k, ...ws(p.x, p.y) })),
                 });
@@ -3478,6 +3557,8 @@ const OceanTycoon = () => {
                       currents={currents}
                       seaLanes={seaLanes}
                     />
+
+                    <VoyageAtmosphere width={W} height={H} ships={gs.ships} shipTypes={SHIP_TYPES} view={mapView} selectedId={selShip} paused={paused} weatherId={st?.weatherId} mapRef={mapRef} />
 
                     <MapGridCanvas width={W} height={H} ws={ws} />
 
@@ -3535,25 +3616,22 @@ const OceanTycoon = () => {
                               else addLog(`🧭 ${p.name}은 항해 가능한 미개척 항구입니다. 시세를 확인한 뒤 배를 선택해 목적지로 지정하세요.`);
                             }
                           }}>
-                          {isTutTarget && <div className="absolute rounded-full animate-ping pointer-events-none" style={{width:72,height:72,top:-36,left:-36,backgroundColor:rs.color+'33',border:`2px solid ${rs.color}`}}/>}
-                          <div className={`${compactPort ? 'w-9 h-9 text-lg' : 'w-12 h-12 text-2xl'} rounded-full flex items-center justify-center border-2 select-none cursor-pointer hover:scale-110 transition-transform ${routeMode?'animate-bounce':''} ${rs.border}`}
+                          <div className={`port-chart-marker ${isTutTarget ? 'is-learning-target' : ''} ${compactPort ? 'w-9 h-9 text-lg' : 'w-12 h-12 text-2xl'} flex items-center justify-center select-none cursor-pointer`}
                             style={{
-                              backgroundColor: visited ? rs.color+'22' : access.unlocked ? rs.color+'14' : '#1a1a2e',
-                              boxShadow:(routeMode||isTutTarget)?`0 0 16px ${rs.color}`:'none',
-                              opacity: visited ? 1 : access.unlocked ? 0.78 : 0.45,
+                              opacity: visited ? 1 : access.unlocked ? 0.85 : 0.55,
                             }}>
                             {visited || access.unlocked
-                              ? <img src={rs.img} alt={rs.label} className={`${compactPort ? 'w-6 h-6' : 'w-8 h-8'} object-contain`} />
-                              : <img src={portLockedUrl} alt="잠김" className={`${compactPort ? 'w-6 h-6' : 'w-8 h-8'} object-contain opacity-60`} />
+                              ? <PortIcon portKey={k} region={p.region} className={compactPort ? 'w-9 h-9' : 'w-12 h-12'} />
+                              : <PaintedIcon index={6} alt={`잠긴 항구 · ${access.shortLabel}`} className={`${compactPort ? 'w-8 h-8' : 'w-10 h-10'} opacity-75`} />
                             }
                           </div>
                           {saleHint && (
-                            <div className="absolute left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap rounded-full border border-yellow-300 bg-yellow-950/90 px-2 py-0.5 text-[10px] font-black text-yellow-100 shadow-lg shadow-black/40" style={{ bottom: `${54 + saleHintIndex * 54}px` }}>
+                            <div className="port-sale-hint absolute left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap rounded-full border border-yellow-300 bg-yellow-950/90 px-2 py-0.5 text-[10px] font-black text-yellow-100 shadow-lg shadow-black/40" style={{ bottom: `${54 + saleHintIndex * 54}px` }}>
                               {saleHint.resource} 비쌈 +{saleHint.percentAboveCurrent}%
                             </div>
                           )}
                           {showLabel && <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 pointer-events-none whitespace-nowrap font-bold rounded port-nameplate px-1.5 py-0.5 border border-black/40"
-                            style={{color: visited || access.unlocked ? rs.color : '#9ca3af', textShadow:'0 0 4px #000, 0 0 8px #000', fontSize:'0.62rem'}}>
+                            style={{color: visited || access.unlocked ? '#e2d3b4' : '#b6b9b5', fontSize:'0.62rem'}}>
                             {visited || access.unlocked ? `${p.country} ${p.name}` : access.shortLabel}
                           </div>}
                         </div>
@@ -3569,7 +3647,9 @@ const OceanTycoon = () => {
                           className={`absolute text-center ${evt.clickable?'cursor-pointer pointer-events-auto':'pointer-events-none'}`}
                           style={{left:sx, top:sy, transform:'translate(-50%,-50%)', zIndex:12}}
                           onClick={evt.clickable?(e)=>{e.stopPropagation();claimEvent(evt.id);}:undefined}>
-                          <div className="text-xl animate-bounce drop-shadow-lg">{evt.icon}</div>
+                          <div className="text-xl drop-shadow-lg">{PAINTED_EVENT_INDEX[evt.type] != null
+                            ? <PaintedIcon index={PAINTED_EVENT_INDEX[evt.type]} alt={evt.label} className="w-10 h-10" atlas={paintedFleetUrl} />
+                            : evt.icon}</div>
                           {zoom >= 1.45 && <div className="text-white font-bold whitespace-nowrap bg-black/70 px-1 py-0.5 rounded mt-0.5"
                             style={{fontSize:'0.45rem',textShadow:'0 0 4px #000'}}>
                             {evt.label}{evt.clickable&&!evt.claimed&&evt.reward>0?' (클릭!)':''}
@@ -3599,7 +3679,7 @@ const OceanTycoon = () => {
                         const isStormed = s.stormUntil && Date.now() < s.stormUntil;
                         const crewCnt   = gs.crew.filter(c => c.shipId === s.id).length;
                         return (
-                          <button key={s.id} type="button" className={`absolute select-none pointer-events-auto cursor-pointer ship-map-button ${s.isMoving ? 'is-moving' : 'is-docked'}`}
+                          <button key={s.id} data-voyage-ship={s.id} type="button" className={`absolute select-none pointer-events-auto cursor-pointer ship-map-button ${s.isMoving ? 'is-moving' : 'is-docked'}`}
                             style={{left: sx + ox, top: sy + oy, transform:'translate(-50%,-50%)', zIndex:20}}
                             title={`${s.name} 목적지 선택`}
                             onPointerDown={e => e.stopPropagation()}
@@ -3609,20 +3689,12 @@ const OceanTycoon = () => {
                               setRouteMode(true);
                               if (tutorialPhase === 'select') setTutorialPhase('depart');
                             }}>
-                            {isSel && <div className="absolute rounded-full border-4 border-gold animate-ping opacity-50 pointer-events-none" style={{width:44,height:44,top:-6,left:-6}}/>}
-                            {isSel && <div className="absolute rounded-full border-2 border-yellow-300 pointer-events-none" style={{width:38,height:38,top:-3,left:-3,boxShadow:'0 0 12px #facc15'}}/>}
+                            {isSel && <div className="ship-chart-selection" aria-hidden="true" />}
                             {crewCnt===0 && <div className="absolute -top-5 left-1/2 -translate-x-1/2 text-red-400 text-xs font-bold pointer-events-none whitespace-nowrap">⚠️</div>}
                             {s.booster && <div className="absolute -top-5 left-1/2 -translate-x-1/2 text-yellow-300 text-xs font-bold pointer-events-none animate-pulse">⚡</div>}
                             {isStormed && <div className="absolute -top-5 left-1/2 -translate-x-1/2 text-purple-400 text-xs font-bold pointer-events-none">⛈️</div>}
-                            {s.isMoving && (
-                              <div className="fleet-sails">
-                                <span className="fleet-sail" />
-                                <span className="fleet-sail" />
-                                <span className="fleet-sail" />
-                              </div>
-                            )}
-                            <div className={`${s.isMoving ? 'ship-at-sea scale-110' : ''} ${isSel ? 'drop-shadow-[0_0_8px_#facc15]' : 'opacity-95'}`}>
-                              <ShipIcon type={s.type} className={s.isMoving ? 'w-11 h-11' : 'w-9 h-9'} />
+                            <div className={`${s.isMoving ? 'ship-at-sea scale-110' : ''} ${isSel ? '' : 'opacity-95'}`}>
+                              <ShipSprite type={s.type} moving={s.isMoving} paused={paused} label={SHIP_TYPES[s.type]?.name} className={s.isMoving ? 'w-11 h-11' : 'w-9 h-9'} />
                             </div>
                             {(s.isMoving || isSel || zoom >= 1.55) && <div className="ship-map-label">{s.isMoving ? `${Math.round(journeyProgress(s))}%` : s.name}</div>}
                           </button>
@@ -3638,7 +3710,7 @@ const OceanTycoon = () => {
                       const by = Math.min(H-30, Math.max(40, sy-55));
                       return (
                         <button key={s.id} onPointerDown={e => e.stopPropagation()} onClick={(e)=>{e.stopPropagation();toggleBooster(s.id);}}
-                          className={`absolute text-xs font-bold rounded-lg px-2 py-1 shadow-lg border transition-colors pointer-events-auto
+                          className={`voyage-booster-control absolute text-xs font-bold rounded-lg px-2 py-1 shadow-lg border transition-colors pointer-events-auto
                             ${s.booster?'bg-yellow-500 text-gray-900 border-yellow-300 animate-pulse':isSel?'bg-blue-700 hover:bg-blue-500 text-blue-100 border-blue-400':'bg-blue-900 text-blue-300 border-blue-700 opacity-75 hover:opacity-100'}`}
                           style={{left:bx, top:by, zIndex:25}}>
                           ⚡ {s.booster?'순항 ON':'순항'}
@@ -3651,43 +3723,25 @@ const OceanTycoon = () => {
             </div>
           </div>
 
-          {/* 일일 목표 미니 위젯 */}
-          {dailyGoals.length > 0 && (
-            <div className="mt-1 bg-ocean-dark rounded border border-yellow-600 border-opacity-60 px-3 py-1.5 flex-shrink-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-bold text-yellow-400">🌅 일일 목표</span>
-                <span className="text-xs text-gray-500">{dailyCountdown && `리셋: ${dailyCountdown}`}</span>
-                <button onClick={() => setShowDailyGoals(true)} className="ml-auto text-xs text-gray-400 hover:text-yellow-400">상세 보기 →</button>
-              </div>
-              <div className="flex gap-2">
-                {dailyGoals.map(g => {
-                  const pct = Math.min(100, (g.progress / g.target) * 100);
-                  return (
-                    <div key={g.id} className="flex-1 min-w-0">
-                      <div className="text-xs text-gray-400 truncate mb-0.5">{g.title}</div>
-                      <div className="w-full bg-gray-800 rounded-full h-1.5">
-                        <div className={`${g.completed ? 'bg-green-400' : 'bg-yellow-400'} rounded-full h-1.5 transition-all`} style={{width:`${pct}%`}}/>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* 로그 */}
-          <div className="mt-1 bg-ocean-dark rounded border border-gold border-opacity-40 px-3 py-1.5 max-h-16 overflow-y-auto flex-shrink-0">
-            {log.map((m, i) => <div key={i} className={`text-xs ${i===0?'text-gold font-bold':'text-gray-500'}`}>{m}</div>)}
-          </div>
+          <footer className="voyage-footer">
+            <button aria-expanded={showVoyageLog} aria-controls="voyage-log" onClick={() => setShowVoyageLog(value => !value)}>항해 기록</button>
+            <span className="voyage-latest-message" title={log[0]}>{log[0]}</span>
+            <button onClick={() => setShowDailyGoals(true)}>목표 {dailyGoals.filter(g=>g.completed).length}/{dailyGoals.length}</button>
+            {showVoyageLog && <div id="voyage-log" className="voyage-log-popover" aria-label="항해 기록" onKeyDown={event => { if (event.key === 'Escape') setShowVoyageLog(false); }}>
+              <div className="ledger-heading"><strong>항해 기록</strong><button onClick={() => setShowVoyageLog(false)}>기록 닫기</button></div>
+              {log.map((message, i) => <p key={i} className={i === 0 ? 'latest' : ''}>{message}</p>)}
+            </div>}
+          </footer>
         </div>
 
         {/* 우측 패널 */}
-        <div className="w-72 max-w-[31vw] min-w-[272px] flex flex-col gap-2 overflow-y-auto flex-shrink-0">
+        <div id="pioneer-fleet-panel" aria-label="선단 상태" className="pioneer-fleet-column w-72 max-w-[31vw] min-w-[272px] flex flex-col gap-2 overflow-y-auto flex-shrink-0">
+          <div className="fleet-panel-heading"><strong>선단 상태</strong><button onClick={() => { setShipGalleryMode('owned'); setShowBuy(false); }}>선박 선택</button></div>
           {/* 함대 */}
           <div className="card">
             <div className="flex justify-between items-center mb-1.5">
               <span className="text-sm font-bold text-gold">🚢 함대 ({gs.ships.length}척)</span>
-              <button onClick={() => { if(!atPort){addLog('❌ 항구에서만 구매 가능!');return;} setShowBuy(v=>!v); }} className="px-2 py-0.5 rounded text-xs bg-gold text-ocean-dark font-bold">{showBuy?'✕':'+ 구매'}</button>
+              <button onClick={() => { setShipGalleryMode('buy'); setShowBuy(false); }} className="px-2 py-0.5 rounded text-xs bg-gold text-ocean-dark font-bold">+ 구매</button>
             </div>
             <div className="space-y-1.5 max-h-52 overflow-y-auto">
               {gs.ships.map(s => {
@@ -3698,14 +3752,14 @@ const OceanTycoon = () => {
                 const prog = journeyProgress(s);
                 return (
                   <button key={s.id} onClick={() => {setSelShip(s.id);setRouteMode(true); if(tutorialPhase==='select') setTutorialPhase('depart');}}
-                    className={`w-full p-2 rounded text-xs text-left border transition-all ${isSel?'bg-gold text-ocean-dark font-bold border-yellow-300':'bg-ocean-blue hover:bg-ocean-light border-transparent'}`}>
+                    className={`fleet-vessel-card w-full p-2 text-xs text-left ${isSel ? 'is-selected font-bold' : ''}`}>
                     <div className="flex justify-between items-center mb-1">
                       <span className="font-bold inline-flex items-center gap-1.5"><ShipIcon type={s.type} className="w-5 h-5" /> {s.name}</span>
                       <span className="text-xs opacity-75">{cargoN(s)}/{st2.capacity}</span>
                     </div>
                     <div className="flex justify-between opacity-80 mb-1">
                       <span>{s.isMoving?(s.booster?'⚡ 순항 보조':isStormed?'⛈️ 폭풍':'🔄 항해 중'):'⚓ 정박'}</span>
-                      <span className={crewCnt===0?(isSel?'text-red-700 font-bold':'text-red-400 font-bold'):''}>
+                      <span className={crewCnt===0?'text-red-300 font-bold':''}>
                         {crewCnt===0?'⚠️ 무승원':`👥 ${crewCnt}/${st2.maxCrew}`}
                       </span>
                     </div>
@@ -3746,7 +3800,7 @@ const OceanTycoon = () => {
               <div className="ship-status-hero mb-2">
                 <div className="flex items-center gap-3">
                   <div className="ship-status-emblem flex-shrink-0">
-                    <ShipIcon type={cur.type} className="w-12 h-12" />
+                    <ShipIcon type={cur.type} className="w-20 h-20" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-xs text-sky-200 font-bold truncate">{SHIP_TYPES[cur.type].name}</div>
@@ -3869,6 +3923,7 @@ const OceanTycoon = () => {
                           <div key={c.id} className="bg-ocean-dark border border-gray-700 rounded-lg p-2 mb-1.5">
                             <div className="flex items-start justify-between mb-1.5">
                               <div>
+                                <CrewSprite row={c.name==='마르코'?0:1} paused={paused} label="선원 초상" className="crew-card-portrait" />
                                 <span className={`font-bold text-sm ${rarityColor(c.rarity)}`}>{c.name}</span>
                                 {c.label&&<div className={`text-xs ${rarityColor(c.rarity)} opacity-80`}>{c.label}</div>}
                                 {c.specialty&&<div className="text-blue-400 text-xs">{c.specialty==='any'?'🌐 전항로 특화':`${REGION_STYLE[c.specialty]?.icon||''} ${REGION_STYLE[c.specialty]?.label} 특화`}</div>}
@@ -3903,6 +3958,7 @@ const OceanTycoon = () => {
                           <div key={c.id} className="bg-ocean-dark border border-yellow-900 rounded-lg p-2 mb-1.5">
                             <div className="flex items-start justify-between mb-1.5">
                               <div>
+                                <CrewSprite row={c.name==='마르코'?0:1} paused={paused} label="선원 초상" className="crew-card-portrait" />
                                 <span className={`font-bold text-sm ${rarityColor(c.rarity)}`}>{c.name}</span>
                                 {c.label&&<div className={`text-xs ${rarityColor(c.rarity)} opacity-80`}>{c.label}</div>}
                                 {c.specialty&&<div className="text-blue-400 text-xs">{c.specialty==='any'?'🌐 전항로 특화':`${REGION_STYLE[c.specialty]?.icon||''} ${REGION_STYLE[c.specialty]?.label} 특화`}</div>}
@@ -3955,6 +4011,7 @@ const OceanTycoon = () => {
                           <div key={c.id} className="bg-ocean-dark border border-gray-700 rounded-lg p-2 mb-1.5">
                             <div className="flex items-start justify-between mb-1.5">
                               <div>
+                                <CrewSprite row={c.name==='마르코'?0:1} paused={paused} label="선원 초상" className="crew-card-portrait" />
                                 <span className={`font-bold text-sm ${rarityColor(c.rarity)}`}>{c.name}</span>
                                 {c.label&&<div className={`text-xs ${rarityColor(c.rarity)} opacity-80`}>{c.label}</div>}
                                 {c.specialty&&<div className="text-blue-400 text-xs">{c.specialty==='any'?'🌐 전항로 특화':`${REGION_STYLE[c.specialty]?.icon||''} ${REGION_STYLE[c.specialty]?.label} 특화`}</div>}
@@ -4152,5 +4209,21 @@ const OceanTycoon = () => {
   );
 };
 
-export default OceanTycoon;
+export default function PioneerApp(){
+  const [session,setSession]=useState(null);
+  const [save,setSave]=useState(()=>readLobbySave(localStorage,Object.keys(SHIP_TYPES)));
+  const [error,setError]=useState('');
+  const startNew=()=>{
+    try{localStorage.removeItem('pioneer_save');setSession({initialSave:null});}
+    catch{setError('저장 기록을 초기화하지 못했습니다. 다시 시도해 주세요.');}
+  };
+  const continueVoyage=()=>{
+    const latest=readLobbySave(localStorage,Object.keys(SHIP_TYPES));
+    setSave(latest);
+    if(latest.kind==='valid')setSession({initialSave:latest.data});
+  };
+  if(DEMO_MODE)return <OceanTycoon />;
+  if(session)return <OceanTycoon initialSave={session.initialSave} />;
+  return <PioneerLobby save={save} onNew={startNew} onContinue={continueVoyage} error={error} />;
+}
 
